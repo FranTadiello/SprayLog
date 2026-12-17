@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: spraylog-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-spraylog}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-spraylog}
+      POSTGRES_DB: ${POSTGRES_DB:-spraylog}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - spraylog-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-spraylog} -d ${POSTGRES_DB:-spraylog}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  spraylog-pgdata:

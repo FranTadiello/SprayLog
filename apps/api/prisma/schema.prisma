@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum JobStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+}
+
+/// Reference data. tankGal is the source of truth for tank size (never typed by users).
+model DroneModel {
+  id      Int        @id @default(autoincrement())
+  code    String     @unique // T50 | T40 | T25
+  name    String     @unique // Agras T50
+  tankGal Float // 10.5 | 5.3
+  jobs    SprayJob[]
+
+  @@map("drone_models")
+}
+
+/// Reference data: Corn, Soybeans, Wheat, Pasture, Other.
+model Crop {
+  id   Int        @id @default(autoincrement())
+  name String     @unique
+  jobs SprayJob[]
+
+  @@map("crops")
+}
+
+/// totalGal, tankLoads and wind flags are derived at read time, never stored.
+model SprayJob {
+  id              Int        @id @default(autoincrement())
+  fieldName       String     @db.VarChar(80)
+  cropId          Int
+  crop            Crop       @relation(fields: [cropId], references: [id], onDelete: Restrict)
+  productName     String
+  applicationRate Float // gal/acre, (0, 10]
+  areaAcres       Float // acres, (0, 2000]
+  droneModelId    Int
+  droneModel      DroneModel @relation(fields: [droneModelId], references: [id], onDelete: Restrict)
+  pilotName       String
+  scheduledDate   DateTime   @db.Date
+  windMph         Float? // optional until COMPLETED
+  status          JobStatus  @default(PLANNED)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@index([status])
+  @@index([scheduledDate])
+  @@map("spray_jobs")
+}
