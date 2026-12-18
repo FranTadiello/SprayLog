@@ -36,9 +36,7 @@ interface Opts {
 function setup(opts: Opts = {}) {
   const repo = {
     findById: vi.fn(async (_id: number) => ("current" in opts ? opts.current : row())),
-    findCropByName: vi.fn(async (_n: string) =>
-      "crop" in opts ? opts.crop : { id: 3, name: "Wheat" },
-    ),
+    findCropByName: vi.fn(async (_n: string) => ("crop" in opts ? opts.crop : { id: 3, name: "Wheat" })),
     findDroneModelByCode: vi.fn(async (_c: string) =>
       "drone" in opts ? opts.drone : { id: 2, code: "T25", name: "Agras T25", tankGal: 5.3 },
     ),

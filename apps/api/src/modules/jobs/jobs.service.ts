@@ -39,9 +39,7 @@ export class JobsService {
 
     const details = [
       ...(crop ? [] : [{ field: "crop", message: `Unknown crop "${input.crop}".` }]),
-      ...(droneModel
-        ? []
-        : [{ field: "droneModel", message: `Unknown drone model "${input.droneModel}".` }]),
+      ...(droneModel ? [] : [{ field: "droneModel", message: `Unknown drone model "${input.droneModel}".` }]),
     ];
     if (!crop || !droneModel) {
       throw new ValidationError("Validation failed.", details);
@@ -76,16 +74,12 @@ export class JobsService {
     const { crop: cropName, droneModel: droneModelCode, scheduledDate, ...fields } = input;
     const [crop, droneModel] = await Promise.all([
       cropName === undefined ? undefined : this.repository.findCropByName(cropName),
-      droneModelCode === undefined
-        ? undefined
-        : this.repository.findDroneModelByCode(droneModelCode),
+      droneModelCode === undefined ? undefined : this.repository.findDroneModelByCode(droneModelCode),
     ]);
 
     const details = [
       ...(crop === null ? [{ field: "crop", message: `Unknown crop "${cropName}".` }] : []),
-      ...(droneModel === null
-        ? [{ field: "droneModel", message: `Unknown drone model "${droneModelCode}".` }]
-        : []),
+      ...(droneModel === null ? [{ field: "droneModel", message: `Unknown drone model "${droneModelCode}".` }] : []),
     ];
     if (details.length > 0) {
       throw new ValidationError("Validation failed.", details);

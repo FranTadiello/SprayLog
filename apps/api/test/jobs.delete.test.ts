@@ -77,9 +77,7 @@ describe("DELETE /api/jobs/:id", () => {
 
       const all = (await app.inject({ method: "GET", url: "/api/jobs" })).json();
       expect(all.map((j: { id: number }) => j.id)).toEqual([other.id]);
-      const filtered = (
-        await app.inject({ method: "GET", url: "/api/jobs?status=IN_PROGRESS" })
-      ).json();
+      const filtered = (await app.inject({ method: "GET", url: "/api/jobs?status=IN_PROGRESS" })).json();
       expect(filtered.map((j: { id: number }) => j.id)).toEqual([other.id]);
 
       const patch = await app.inject({
@@ -141,9 +139,7 @@ describe("DELETE /api/jobs/:id", () => {
       expect(await app.prisma.crop.count()).toBe(5);
       expect(await app.prisma.droneModel.count()).toBe(3);
       expect(await app.prisma.crop.findUnique({ where: { id: job.cropId } })).not.toBeNull();
-      expect(
-        await app.prisma.droneModel.findUnique({ where: { id: job.droneModelId } }),
-      ).not.toBeNull();
+      expect(await app.prisma.droneModel.findUnique({ where: { id: job.droneModelId } })).not.toBeNull();
       const crops = (await app.inject({ method: "GET", url: "/api/crops" })).json();
       const drones = (await app.inject({ method: "GET", url: "/api/drone-models" })).json();
       expect(crops).toHaveLength(5);

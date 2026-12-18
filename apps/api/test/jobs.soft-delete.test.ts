@@ -274,9 +274,7 @@ describe("soft delete (integration)", () => {
         const job = await createJob(app.prisma, { fieldName: `Race ${i}` });
         const results = await Promise.all([del(job.id), del(job.id)]);
         expect(results.map((r) => r.statusCode).sort()).toEqual([204, 404]);
-        expect(results.find((r) => r.statusCode === 404)!.json().error.message).toBe(
-          notFoundMessage(job.id),
-        );
+        expect(results.find((r) => r.statusCode === 404)!.json().error.message).toBe(notFoundMessage(job.id));
         expect(await app.prisma.sprayJob.count({ where: { id: job.id } })).toBe(1);
         const stamp = await deletedAtOf(app.prisma, job.id);
         expect(stamp).toBeInstanceOf(Date);

@@ -306,8 +306,7 @@ describe("POST /api/jobs", () => {
     it("accepts the maximum length", async () => {
       expect((await post(validPayload({ [field]: "a".repeat(max) }))).statusCode).toBe(201);
     });
-    it("rejects maximum + 1 characters", () =>
-      expectFieldError(validPayload({ [field]: "a".repeat(max + 1) }), field));
+    it("rejects maximum + 1 characters", () => expectFieldError(validPayload({ [field]: "a".repeat(max + 1) }), field));
     it("rejects an empty string", () => expectFieldError(validPayload({ [field]: "" }), field));
     it("rejects whitespace only", () => expectFieldError(validPayload({ [field]: "   " }), field));
     it("rejects a missing value", () => expectFieldError(without(field), field));
@@ -323,8 +322,7 @@ describe("POST /api/jobs", () => {
     it.each([0, 10.01, -1, -0.01])("rejects %s", (applicationRate) =>
       expectFieldError(validPayload({ applicationRate }), "applicationRate"),
     );
-    it("rejects a numeric string", () =>
-      expectFieldError(validPayload({ applicationRate: "2.5" }), "applicationRate"));
+    it("rejects a numeric string", () => expectFieldError(validPayload({ applicationRate: "2.5" }), "applicationRate"));
     it("rejects null", () => expectFieldError(validPayload({ applicationRate: null }), "applicationRate"));
     it("rejects a missing value", () => expectFieldError(without("applicationRate"), "applicationRate"));
   });
@@ -335,9 +333,7 @@ describe("POST /api/jobs", () => {
       expect(res.statusCode).toBe(201);
       expect(res.json().areaAcres).toBe(areaAcres);
     });
-    it.each([0, 2000.01, -5])("rejects %s", (areaAcres) =>
-      expectFieldError(validPayload({ areaAcres }), "areaAcres"),
-    );
+    it.each([0, 2000.01, -5])("rejects %s", (areaAcres) => expectFieldError(validPayload({ areaAcres }), "areaAcres"));
     it("rejects a numeric string", () => expectFieldError(validPayload({ areaAcres: "100" }), "areaAcres"));
     it("rejects a missing value", () => expectFieldError(without("areaAcres"), "areaAcres"));
   });
@@ -427,9 +423,21 @@ describe("POST /api/jobs", () => {
       const res = await raw({ "content-type": "application/json" }, "");
       expect(res.statusCode).toBe(422);
       expect(res.json().error.code).toBe("VALIDATION_ERROR");
-      const fields = res.json().error.details.map((d: { field: string }) => d.field).sort();
+      const fields = res
+        .json()
+        .error.details.map((d: { field: string }) => d.field)
+        .sort();
       expect(fields).toEqual(
-        ["applicationRate", "areaAcres", "crop", "droneModel", "fieldName", "pilotName", "productName", "scheduledDate"].sort(),
+        [
+          "applicationRate",
+          "areaAcres",
+          "crop",
+          "droneModel",
+          "fieldName",
+          "pilotName",
+          "productName",
+          "scheduledDate",
+        ].sort(),
       );
       expect(await app.prisma.sprayJob.count()).toBe(0);
     });
@@ -438,9 +446,21 @@ describe("POST /api/jobs", () => {
       const res = await app.inject({ method: "POST", url: "/api/jobs" });
       expect(res.statusCode).toBe(422);
       expect(res.json().error.code).toBe("VALIDATION_ERROR");
-      const fields = res.json().error.details.map((d: { field: string }) => d.field).sort();
+      const fields = res
+        .json()
+        .error.details.map((d: { field: string }) => d.field)
+        .sort();
       expect(fields).toEqual(
-        ["applicationRate", "areaAcres", "crop", "droneModel", "fieldName", "pilotName", "productName", "scheduledDate"].sort(),
+        [
+          "applicationRate",
+          "areaAcres",
+          "crop",
+          "droneModel",
+          "fieldName",
+          "pilotName",
+          "productName",
+          "scheduledDate",
+        ].sort(),
       );
       expect(await app.prisma.sprayJob.count()).toBe(0);
     });

@@ -114,9 +114,9 @@ describe("JobsController.list query parsing", () => {
 
   it("rejects an invalid status with a ZodError and never calls the service", async () => {
     const { service, controller } = make();
-    await expect(
-      controller.list({ query: { status: "DONE" } } as never, reply() as never),
-    ).rejects.toBeInstanceOf(ZodError);
+    await expect(controller.list({ query: { status: "DONE" } } as never, reply() as never)).rejects.toBeInstanceOf(
+      ZodError,
+    );
     expect(service.list).not.toHaveBeenCalled();
   });
 

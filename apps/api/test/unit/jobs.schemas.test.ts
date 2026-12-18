@@ -52,12 +52,9 @@ describe("jobIdParamSchema", () => {
     expect(jobIdParamSchema.safeParse({ id: "2147483648" }).success).toBe(false);
   });
 
-  it.each([[{}], [{ id: undefined }], [{ id: null }], [{ id: 1 }]])(
-    "rejects non-string or missing id %j",
-    (input) => {
-      const result = jobIdParamSchema.safeParse(input);
-      expect(result.success).toBe(false);
-      if (!result.success) expect(result.error.issues[0]?.path).toEqual(["id"]);
-    },
-  );
+  it.each([[{}], [{ id: undefined }], [{ id: null }], [{ id: 1 }]])("rejects non-string or missing id %j", (input) => {
+    const result = jobIdParamSchema.safeParse(input);
+    expect(result.success).toBe(false);
+    if (!result.success) expect(result.error.issues[0]?.path).toEqual(["id"]);
+  });
 });

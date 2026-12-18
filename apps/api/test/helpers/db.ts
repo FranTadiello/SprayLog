@@ -2,9 +2,7 @@ import type { PrismaClient } from "../../src/generated/prisma/client.js";
 
 /** Truncates every table (and restarts ids). Only ever call this on the test database. */
 export async function resetDatabase(prisma: PrismaClient): Promise<void> {
-  await prisma.$executeRawUnsafe(
-    "TRUNCATE TABLE spray_jobs, crops, drone_models RESTART IDENTITY CASCADE",
-  );
+  await prisma.$executeRawUnsafe("TRUNCATE TABLE spray_jobs, crops, drone_models RESTART IDENTITY CASCADE");
 }
 
 export const DRONES = [
@@ -21,9 +19,10 @@ export async function seedReferenceData(prisma: PrismaClient): Promise<void> {
   await prisma.crop.createMany({ data: CROP_NAMES.map((name) => ({ name })) });
 }
 
-type JobOverrides = Partial<
-  Omit<Parameters<PrismaClient["sprayJob"]["create"]>[0]["data"], "crop" | "droneModel">
-> & { cropName?: string; droneCode?: string };
+type JobOverrides = Partial<Omit<Parameters<PrismaClient["sprayJob"]["create"]>[0]["data"], "crop" | "droneModel">> & {
+  cropName?: string;
+  droneCode?: string;
+};
 
 /**
  * Creates a valid spray job (PLANNED, 100 acres of Corn, T50) with sensible defaults.

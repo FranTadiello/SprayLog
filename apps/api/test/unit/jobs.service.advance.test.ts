@@ -36,7 +36,7 @@ function setup(
     updated?: unknown;
   } = {},
 ) {
-  const finds = [("current" in opts ? opts.current : row()), ...(opts.reread ?? [])];
+  const finds = ["current" in opts ? opts.current : row(), ...(opts.reread ?? [])];
   const repo = {
     findById: vi.fn(async (_id: number) => (finds.length > 1 ? finds.shift() : finds[0])),
     updateStatus: vi.fn(async (_id: number, _from: string, _data: Record<string, unknown>) => {

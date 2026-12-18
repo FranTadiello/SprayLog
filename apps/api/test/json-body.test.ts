@@ -5,15 +5,30 @@ import { countActive, countAll, rawJob } from "./helpers/soft-delete.js";
 
 const JSON_CT = { "content-type": "application/json" };
 const REQUIRED = [
-  "applicationRate", "areaAcres", "crop", "droneModel", "fieldName", "pilotName", "productName", "scheduledDate",
+  "applicationRate",
+  "areaAcres",
+  "crop",
+  "droneModel",
+  "fieldName",
+  "pilotName",
+  "productName",
+  "scheduledDate",
 ].sort();
 const AT_LEAST_ONE = "At least one field must be provided.";
 const BAD_REQUEST = { error: { code: "BAD_REQUEST", message: "Malformed or unsupported request." } };
 const WHITESPACE = ["  ", "\n", "\r\n\t"];
 
 const validCreate = (o: Record<string, unknown> = {}) => ({
-  fieldName: "North 40", crop: "Corn", productName: "Glyphosate", pilotName: "Jane Doe",
-  droneModel: "T50", applicationRate: 2.5, areaAcres: 100, scheduledDate: "2026-12-22", windMph: 5, ...o,
+  fieldName: "North 40",
+  crop: "Corn",
+  productName: "Glyphosate",
+  pilotName: "Jane Doe",
+  droneModel: "T50",
+  applicationRate: 2.5,
+  areaAcres: 100,
+  scheduledDate: "2026-12-22",
+  windMph: 5,
+  ...o,
 });
 
 describe("application/json body parser (integration)", () => {
@@ -291,10 +306,13 @@ describe("application/json body parser (integration)", () => {
   });
 
   describe("GET routes and health are unaffected", () => {
-    it.each(["/api/jobs", "/api/crops", "/api/drone-models"])("GET %s with JSON header and no body -> 200", async (url) => {
-      const res = await app.inject({ method: "GET", url, headers: JSON_CT });
-      expect(res.statusCode).toBe(200);
-    });
+    it.each(["/api/jobs", "/api/crops", "/api/drone-models"])(
+      "GET %s with JSON header and no body -> 200",
+      async (url) => {
+        const res = await app.inject({ method: "GET", url, headers: JSON_CT });
+        expect(res.statusCode).toBe(200);
+      },
+    );
 
     it("GET /api/jobs/:id with JSON header", async () => {
       const job = await createJob(app.prisma);

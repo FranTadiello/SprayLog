@@ -1,15 +1,6 @@
 import type { JobStatus } from "@spraylog/shared";
-import type {
-  Crop,
-  DroneModel,
-  PrismaClient,
-} from "../../generated/prisma/client.js";
-import type {
-  AdvanceJobData,
-  CreateJobData,
-  JobWithRelations,
-  UpdateJobData,
-} from "./jobs.types.js";
+import type { Crop, DroneModel, PrismaClient } from "../../generated/prisma/client.js";
+import type { AdvanceJobData, CreateJobData, JobWithRelations, UpdateJobData } from "./jobs.types.js";
 
 const withRelations = { crop: true, droneModel: true } as const;
 
@@ -72,11 +63,7 @@ export class JobsRepository {
    * Writes status (and wind, if given) in one statement, only while the row is still in
    * `from`. Rejects with Prisma error P2025 when no row matches (deleted or already moved).
    */
-  updateStatus(
-    id: number,
-    from: JobStatus,
-    data: AdvanceJobData,
-  ): Promise<JobWithRelations> {
+  updateStatus(id: number, from: JobStatus, data: AdvanceJobData): Promise<JobWithRelations> {
     return this.prisma.sprayJob.update({
       where: { id, status: from, ...notDeleted },
       data,

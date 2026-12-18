@@ -91,9 +91,7 @@ describe("toJobDto", () => {
     try {
       for (const tz of ["America/Sao_Paulo", "Pacific/Auckland", "UTC"]) {
         process.env.TZ = tz;
-        expect(toJobDto(row({ scheduledDate: new Date("2026-12-31T00:00:00.000Z") })).scheduledDate).toBe(
-          "2026-12-31",
-        );
+        expect(toJobDto(row({ scheduledDate: new Date("2026-12-31T00:00:00.000Z") })).scheduledDate).toBe("2026-12-31");
       }
     } finally {
       if (original === undefined) delete process.env.TZ;

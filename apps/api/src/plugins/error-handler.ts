@@ -26,16 +26,12 @@ function zodDetails(err: ZodError): ErrorDetail[] {
 export default fp(
   async (app: FastifyInstance) => {
     app.setNotFoundHandler((req, reply) => {
-      reply
-        .code(404)
-        .send(body("NOT_FOUND", `Route ${req.method} ${req.url.split("?")[0]} not found.`));
+      reply.code(404).send(body("NOT_FOUND", `Route ${req.method} ${req.url.split("?")[0]} not found.`));
     });
 
     app.setErrorHandler((err: FastifyError | Error, req, reply) => {
       if (err instanceof ZodError) {
-        return reply
-          .code(422)
-          .send(body("VALIDATION_ERROR", "Validation failed.", zodDetails(err)));
+        return reply.code(422).send(body("VALIDATION_ERROR", "Validation failed.", zodDetails(err)));
       }
       if (err instanceof AppError) {
         return reply.code(err.statusCode).send(body(err.code, err.message, err.details));
@@ -48,7 +44,8 @@ export default fp(
       // Fastify's own JSON-schema validation, if a route ever uses it.
       if (fe.validation) {
         const details = fe.validation.map((v) => ({
-          field: (v.instancePath || "").replace(/^\//, "").replace(/\//g, ".") ||
+          field:
+            (v.instancePath || "").replace(/^\//, "").replace(/\//g, ".") ||
             String((v.params as { missingProperty?: string } | undefined)?.missingProperty ?? ""),
           message: v.message ?? "Invalid value.",
         }));

@@ -25,7 +25,18 @@ describe("Icon", () => {
   });
 
   it("renders drawable content for every icon name", () => {
-    for (const name of ["back", "calendar", "check", "chevron", "close", "contrast", "error", "lock", "search", "warning"] as const) {
+    for (const name of [
+      "back",
+      "calendar",
+      "check",
+      "chevron",
+      "close",
+      "contrast",
+      "error",
+      "lock",
+      "search",
+      "warning",
+    ] as const) {
       const { container, unmount } = render(<Icon name={name} />);
       expect(container.querySelector("svg path")).not.toBeNull();
       unmount();

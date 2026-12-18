@@ -146,9 +146,7 @@ describe("GET /api/jobs/:id", () => {
       const body = await detail({ windMph });
       expect(body.windMph).toBe(windMph);
       expect(body.highWind).toBe(highWind);
-      expect(body.canComplete).toBe(
-        windMph === null ? false : canComplete,
-      );
+      expect(body.canComplete).toBe(windMph === null ? false : canComplete);
       expect(body.alert).toBe(alert);
     });
 
@@ -205,30 +203,20 @@ describe("GET /api/jobs/:id", () => {
   });
 
   describe("422 VALIDATION_ERROR", () => {
-    it.each([
-      "abc",
-      "0",
-      "-1",
-      "+1",
-      "1.5",
-      "1e3",
-      "01",
-      "%201",
-      "2147483648",
-      "99999999999",
-      "00",
-      "0x10",
-    ])("rejects id %j", async (id) => {
-      const res = await get(id);
-      expect(res.statusCode).toBe(422);
-      expect(res.json()).toEqual({
-        error: {
-          code: "VALIDATION_ERROR",
-          message: "Validation failed.",
-          details: [{ field: "id", message: ID_MESSAGE }],
-        },
-      });
-    });
+    it.each(["abc", "0", "-1", "+1", "1.5", "1e3", "01", "%201", "2147483648", "99999999999", "00", "0x10"])(
+      "rejects id %j",
+      async (id) => {
+        const res = await get(id);
+        expect(res.statusCode).toBe(422);
+        expect(res.json()).toEqual({
+          error: {
+            code: "VALIDATION_ERROR",
+            message: "Validation failed.",
+            details: [{ field: "id", message: ID_MESSAGE }],
+          },
+        });
+      },
+    );
 
     it("does not touch the database for an invalid id", async () => {
       await createJob(app.prisma);

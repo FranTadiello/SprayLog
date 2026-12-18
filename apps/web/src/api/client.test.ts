@@ -11,7 +11,13 @@ describe("api client", () => {
       "fetch",
       vi.fn().mockResolvedValue(
         jsonResponse(
-          { error: { code: "VALIDATION_ERROR", message: "Invalid input", details: [{ field: "areaAcres", message: "Required" }] } },
+          {
+            error: {
+              code: "VALIDATION_ERROR",
+              message: "Invalid input",
+              details: [{ field: "areaAcres", message: "Required" }],
+            },
+          },
           422,
         ),
       ),

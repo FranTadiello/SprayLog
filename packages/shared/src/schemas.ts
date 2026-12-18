@@ -39,7 +39,10 @@ const droneModel = z.enum(DRONE_CODES as [string, ...string[]], {
 
 const applicationRate = num("Application rate")
   .gt(0, "Application rate must be greater than 0.")
-  .max(FIELD_LIMITS.applicationRate.max, `Application rate must be at most ${FIELD_LIMITS.applicationRate.max} gal/acre.`);
+  .max(
+    FIELD_LIMITS.applicationRate.max,
+    `Application rate must be at most ${FIELD_LIMITS.applicationRate.max} gal/acre.`,
+  );
 
 const areaAcres = num("Area")
   .gt(0, "Area must be greater than 0.")
@@ -89,10 +92,7 @@ const updateJobFields = z
     windMph: windMph.nullable(),
   })
   .partial()
-  .refine(
-    (v) => Object.values(v).some((x) => x !== undefined),
-    "At least one field must be provided.",
-  );
+  .refine((v) => Object.values(v).some((x) => x !== undefined), "At least one field must be provided.");
 
 export const updateJobSchema = z
   .unknown()

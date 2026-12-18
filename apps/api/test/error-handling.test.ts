@@ -1,9 +1,4 @@
-import {
-  InvalidStatusTransitionError,
-  WindRequiredError,
-  WindTooHighError,
-  createJobSchema,
-} from "@spraylog/shared";
+import { InvalidStatusTransitionError, WindRequiredError, WindTooHighError, createJobSchema } from "@spraylog/shared";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { ConflictError, NotFoundError, ValidationError } from "../src/errors/app-error.js";
@@ -117,9 +112,7 @@ describe("error handling", () => {
     it("joins nested paths with dots", async () => {
       const { z } = await import("zod");
       const nested = await buildTestApp((a) => {
-        a.post("/__test/nested", async (req) =>
-          z.object({ a: z.object({ b: z.array(z.number()) }) }).parse(req.body),
-        );
+        a.post("/__test/nested", async (req) => z.object({ a: z.object({ b: z.array(z.number()) }) }).parse(req.body));
       });
       try {
         const res = await nested.inject({
