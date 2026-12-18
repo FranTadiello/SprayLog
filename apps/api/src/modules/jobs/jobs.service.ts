@@ -1,4 +1,4 @@
-import type { CreateJobInput } from "@spraylog/shared";
+import type { CreateJobInput, ListJobsQuery } from "@spraylog/shared";
 import { ValidationError } from "../../errors/app-error.js";
 import { toJobDto } from "./jobs.mapper.js";
 import type { JobsRepository } from "./jobs.repository.js";
@@ -6,6 +6,11 @@ import type { JobDto } from "./jobs.types.js";
 
 export class JobsService {
   constructor(private readonly repository: JobsRepository) {}
+
+  async list(query: ListJobsQuery): Promise<JobDto[]> {
+    const rows = await this.repository.findAll(query.status);
+    return rows.map(toJobDto);
+  }
 
   async create(input: CreateJobInput): Promise<JobDto> {
     const [crop, droneModel] = await Promise.all([

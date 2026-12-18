@@ -1,3 +1,4 @@
+import type { JobStatus } from "@spraylog/shared";
 import type { Crop, DroneModel, PrismaClient } from "../../generated/prisma/client.js";
 import type { CreateJobData, JobWithRelations } from "./jobs.types.js";
 
@@ -12,6 +13,15 @@ export class JobsRepository {
 
   findDroneModelByCode(code: string): Promise<DroneModel | null> {
     return this.prisma.droneModel.findUnique({ where: { code } });
+  }
+
+  findAll(status?: JobStatus): Promise<JobWithRelations[]> {
+    return this.prisma.sprayJob.findMany({
+      where: status ? { status } : undefined,
+      include: withRelations,
+      // Newest scheduled first; id descending keeps ties deterministic.
+      orderBy: [{ scheduledDate: "desc" }, { id: "desc" }],
+    });
   }
 
   create(data: CreateJobData): Promise<JobWithRelations> {
