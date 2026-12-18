@@ -423,11 +423,15 @@ describe("POST /api/jobs", () => {
       expect(await app.prisma.sprayJob.count()).toBe(0);
     });
 
-    it("documents behavior: empty body with JSON content-type", async () => {
+    it("empty body with JSON content-type is treated as no body -> 422 with one detail per required field", async () => {
       const res = await raw({ "content-type": "application/json" }, "");
-      // Fastify treats an empty JSON body as 400 (FST_ERR_CTP_EMPTY_JSON_BODY).
-      expect(res.statusCode).toBe(400);
-      expect(res.json().error.code).toBe("BAD_REQUEST");
+      expect(res.statusCode).toBe(422);
+      expect(res.json().error.code).toBe("VALIDATION_ERROR");
+      const fields = res.json().error.details.map((d: { field: string }) => d.field).sort();
+      expect(fields).toEqual(
+        ["applicationRate", "areaAcres", "crop", "droneModel", "fieldName", "pilotName", "productName", "scheduledDate"].sort(),
+      );
+      expect(await app.prisma.sprayJob.count()).toBe(0);
     });
 
     it("reports every required field when there is no body and no content-type", async () => {

@@ -2,6 +2,7 @@ import Fastify, { type FastifyInstance } from "fastify";
 import { loadEnv, type Env } from "./config/env.js";
 import { registerModules } from "./modules/index.js";
 import errorHandler from "./plugins/error-handler.js";
+import jsonBody from "./plugins/json-body.js";
 import prismaPlugin from "./plugins/prisma.js";
 
 export interface BuildAppOptions {
@@ -17,6 +18,7 @@ export async function buildApp(opts: BuildAppOptions = {}): Promise<FastifyInsta
   const app = Fastify({ logger: opts.logger ?? env.NODE_ENV !== "test" });
 
   await app.register(errorHandler);
+  await app.register(jsonBody);
   await app.register(prismaPlugin, { databaseUrl: env.DATABASE_URL });
 
   await app.register(

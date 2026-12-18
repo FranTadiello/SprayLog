@@ -377,12 +377,20 @@ describe("POST /api/jobs/:id/advance", () => {
       expect(res.json().status).toBe("IN_PROGRESS");
     });
 
-    it("documents behavior: application/json with an EMPTY body -> 400 BAD_REQUEST", async () => {
+    it("application/json with an EMPTY body is treated as no body -> 200 and advances", async () => {
       const job = await createJob(app.prisma);
       const res = await advanceRaw(job.id, "");
-      expect(res.statusCode).toBe(400);
-      expect(res.json().error.code).toBe("BAD_REQUEST");
-      expect(await row(job.id)).toEqual(job);
+      expect(res.statusCode).toBe(200);
+      expect(res.json().status).toBe("IN_PROGRESS");
+      expect((await row(job.id)).status).toBe("IN_PROGRESS");
+    });
+
+    it("application/json with an EMPTY body completes an IN_PROGRESS job that has a stored wind", async () => {
+      const job = await createJob(app.prisma, { status: "IN_PROGRESS", windMph: 5 });
+      const res = await advanceRaw(job.id, "");
+      expect(res.statusCode).toBe(200);
+      expect(res.json().status).toBe("COMPLETED");
+      expect((await row(job.id)).status).toBe("COMPLETED");
     });
 
     it("malformed JSON -> 400 BAD_REQUEST", async () => {
