@@ -1,0 +1,14 @@
+import type { FastifyPluginAsync } from "fastify";
+import { JobsController } from "./jobs.controller.js";
+import { JobsRepository } from "./jobs.repository.js";
+import { JobsService } from "./jobs.service.js";
+
+const jobsRoutes: FastifyPluginAsync = async (app) => {
+  const repository = new JobsRepository(app.prisma);
+  const service = new JobsService(repository);
+  const controller = new JobsController(service);
+
+  app.post("/", controller.create);
+};
+
+export default jobsRoutes;
