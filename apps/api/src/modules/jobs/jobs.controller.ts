@@ -32,4 +32,10 @@ export class JobsController {
     const input = advanceJobSchema.parse(req.body === undefined ? {} : req.body);
     return reply.code(200).send(await this.service.advance(id, input));
   };
+
+  remove = async (req: FastifyRequest, reply: FastifyReply) => {
+    const { id } = jobIdParamSchema.parse(req.params);
+    await this.service.delete(id);
+    return reply.code(204).send();
+  };
 }

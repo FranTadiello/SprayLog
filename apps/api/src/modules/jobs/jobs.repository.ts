@@ -37,6 +37,11 @@ export class JobsRepository {
     return this.prisma.sprayJob.update({ where: { id }, data, include: withRelations });
   }
 
+  /** Rejects with Prisma error P2025 when the row no longer exists. */
+  async delete(id: number): Promise<void> {
+    await this.prisma.sprayJob.delete({ where: { id } });
+  }
+
   /**
    * Writes status (and wind, if given) in one statement, only while the row is still in
    * `from`. Rejects with Prisma error P2025 when no row matches (deleted or already moved).

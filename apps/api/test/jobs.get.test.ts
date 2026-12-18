@@ -254,7 +254,7 @@ describe("GET /api/jobs/:id", () => {
   // These document CURRENT behavior: later slices (status update, delete…) will add routes
   // and must replace these expectations.
   describe("documents behavior: methods without a route yet", () => {
-    it.each(["POST", "PUT", "DELETE"] as const)(
+    it.each(["POST", "PUT"] as const)(
       "documents behavior: %s /api/jobs/:id currently returns 404 NOT_FOUND (no route)",
       async (method) => {
         const job = await createJob(app.prisma);

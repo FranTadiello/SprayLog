@@ -147,6 +147,18 @@ export class JobsService {
       throw error;
     }
   }
+
+  /** Allowed for every status. One atomic delete; a missing (or just-deleted) row is a 404. */
+  async delete(id: number): Promise<void> {
+    try {
+      await this.repository.delete(id);
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+        throw notFound(id);
+      }
+      throw error;
+    }
+  }
 }
 
 function notFound(id: number): NotFoundError {

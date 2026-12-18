@@ -13,6 +13,7 @@ const jobsRoutes: FastifyPluginAsync = async (app) => {
   app.post("/", controller.create);
   app.patch("/:id", controller.update);
   app.post("/:id/advance", controller.advance);
+  app.delete("/:id", controller.remove);
 };
 
 export default jobsRoutes;
