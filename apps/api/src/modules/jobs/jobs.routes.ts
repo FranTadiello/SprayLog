@@ -9,6 +9,7 @@ const jobsRoutes: FastifyPluginAsync = async (app) => {
   const controller = new JobsController(service);
 
   app.get("/", controller.list);
+  app.get("/:id", controller.get);
   app.post("/", controller.create);
 };
 

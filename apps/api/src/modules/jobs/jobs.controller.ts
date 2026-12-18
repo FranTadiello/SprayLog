@@ -1,5 +1,6 @@
 import { createJobSchema, listJobsQuerySchema } from "@spraylog/shared";
 import type { FastifyReply, FastifyRequest } from "fastify";
+import { jobIdParamSchema } from "./jobs.schemas.js";
 import type { JobsService } from "./jobs.service.js";
 
 export class JobsController {
@@ -8,6 +9,11 @@ export class JobsController {
   list = async (req: FastifyRequest, reply: FastifyReply) => {
     const query = listJobsQuerySchema.parse(req.query);
     return reply.code(200).send(await this.service.list(query));
+  };
+
+  get = async (req: FastifyRequest, reply: FastifyReply) => {
+    const { id } = jobIdParamSchema.parse(req.params);
+    return reply.code(200).send(await this.service.getById(id));
   };
 
   create = async (req: FastifyRequest, reply: FastifyReply) => {

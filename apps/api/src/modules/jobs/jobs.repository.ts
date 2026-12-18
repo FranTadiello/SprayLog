@@ -24,6 +24,10 @@ export class JobsRepository {
     });
   }
 
+  findById(id: number): Promise<JobWithRelations | null> {
+    return this.prisma.sprayJob.findUnique({ where: { id }, include: withRelations });
+  }
+
   create(data: CreateJobData): Promise<JobWithRelations> {
     return this.prisma.sprayJob.create({ data, include: withRelations });
   }

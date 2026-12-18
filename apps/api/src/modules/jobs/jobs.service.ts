@@ -1,5 +1,5 @@
 import type { CreateJobInput, ListJobsQuery } from "@spraylog/shared";
-import { ValidationError } from "../../errors/app-error.js";
+import { NotFoundError, ValidationError } from "../../errors/app-error.js";
 import { toJobDto } from "./jobs.mapper.js";
 import type { JobsRepository } from "./jobs.repository.js";
 import type { JobDto } from "./jobs.types.js";
@@ -10,6 +10,14 @@ export class JobsService {
   async list(query: ListJobsQuery): Promise<JobDto[]> {
     const rows = await this.repository.findAll(query.status);
     return rows.map(toJobDto);
+  }
+
+  async getById(id: number): Promise<JobDto> {
+    const row = await this.repository.findById(id);
+    if (!row) {
+      throw new NotFoundError(`Job ${id} not found.`);
+    }
+    return toJobDto(row);
   }
 
   async create(input: CreateJobInput): Promise<JobDto> {
