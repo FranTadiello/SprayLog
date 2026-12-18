@@ -16,7 +16,7 @@ export const DRONE_CODES = DRONE_MODELS.map((d) => d.code) as readonly DroneCode
 /** Wind at or above this speed (mph) raises the drift-risk alert. */
 export const HIGH_WIND_THRESHOLD_MPH = 10;
 /** Wind at or above this speed (mph) blocks completing a job. */
-export const COMPLETE_BLOCK_WIND_MPH: string = 15;
+export const COMPLETE_BLOCK_WIND_MPH = 15;
 
 export const HIGH_WIND_ALERT = "High wind, drift risk";
 
