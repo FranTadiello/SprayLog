@@ -17,6 +17,18 @@ const fieldName = z
   .min(FIELD_LIMITS.fieldName.min, `Field name must be at least ${FIELD_LIMITS.fieldName.min} characters.`)
   .max(FIELD_LIMITS.fieldName.max, `Field name must be at most ${FIELD_LIMITS.fieldName.max} characters.`);
 
+const productName = z
+  .string({ required_error: "Product name is required.", invalid_type_error: "Product name must be text." })
+  .trim()
+  .min(FIELD_LIMITS.productName.min, "Product name is required.")
+  .max(FIELD_LIMITS.productName.max, `Product name must be at most ${FIELD_LIMITS.productName.max} characters.`);
+
+const pilotName = z
+  .string({ required_error: "Pilot name is required.", invalid_type_error: "Pilot name must be text." })
+  .trim()
+  .min(FIELD_LIMITS.pilotName.min, "Pilot name is required.")
+  .max(FIELD_LIMITS.pilotName.max, `Pilot name must be at most ${FIELD_LIMITS.pilotName.max} characters.`);
+
 const crop = z.enum(CROPS, {
   errorMap: () => ({ message: `Crop must be one of: ${CROPS.join(", ")}.` }),
 });
@@ -46,6 +58,8 @@ const scheduledDate = z
 export const createJobSchema = z.object({
   fieldName,
   crop,
+  productName,
+  pilotName,
   droneModel,
   applicationRate,
   areaAcres,
@@ -58,6 +72,8 @@ export const updateJobSchema = z
   .object({
     fieldName,
     crop,
+    productName,
+    pilotName,
     droneModel,
     applicationRate,
     areaAcres,

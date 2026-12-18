@@ -4,6 +4,8 @@ import { createJobSchema, jobStatusSchema, listJobsQuerySchema, updateJobSchema 
 const valid = {
   fieldName: "North 40",
   crop: "Corn",
+  productName: "Glyphosate 4L",
+  pilotName: "Jane Doe",
   droneModel: "T50",
   applicationRate: 2.5,
   areaAcres: 120,
@@ -51,6 +53,53 @@ describe("createJobSchema", () => {
       expect(create({ fieldName: 123 }).success).toBe(false);
       const { fieldName: _omit, ...rest } = valid;
       expect(createJobSchema.safeParse(rest).success).toBe(false);
+    });
+  });
+
+  describe.each([
+    ["productName", "Product name", 120],
+    ["pilotName", "Pilot name", 80],
+  ] as const)("%s (required text, trimmed, max %s)", (key, label, max) => {
+    it("rejects a missing value with a clear message", () => {
+      const { [key]: _omit, ...rest } = valid;
+      const r = createJobSchema.safeParse(rest);
+      expect(r.success).toBe(false);
+      expect(firstMessage(r)).toBe(`${label} is required.`);
+    });
+
+    it("rejects an empty string", () => {
+      const r = create({ [key]: "" });
+      expect(r.success).toBe(false);
+      expect(firstMessage(r)).toBe(`${label} is required.`);
+    });
+
+    it("rejects a whitespace-only string", () => {
+      expect(create({ [key]: "   \t " }).success).toBe(false);
+    });
+
+    it("trims the output", () => {
+      const r = create({ [key]: "  Some Value  " });
+      expect(r.success && r.data[key]).toBe("Some Value");
+    });
+
+    it(`accepts exactly ${max} chars and rejects ${max + 1}`, () => {
+      expect(create({ [key]: "a".repeat(max) }).success).toBe(true);
+      const r = create({ [key]: "a".repeat(max + 1) });
+      expect(r.success).toBe(false);
+      expect(firstMessage(r)).toBe(`${label} must be at most ${max} characters.`);
+    });
+
+    it("rejects a number", () => {
+      const r = create({ [key]: 123 });
+      expect(r.success).toBe(false);
+      expect(firstMessage(r)).toBe(`${label} must be text.`);
+    });
+
+    it("update schema accepts it alone and rejects an empty string", () => {
+      expect(updateJobSchema.safeParse({ [key]: "Value" }).success).toBe(true);
+      expect(updateJobSchema.safeParse({ [key]: "" }).success).toBe(false);
+      expect(updateJobSchema.safeParse({ [key]: "  " }).success).toBe(false);
+      expect(updateJobSchema.safeParse({ [key]: "a".repeat(max + 1) }).success).toBe(false);
     });
   });
 
@@ -146,6 +195,8 @@ describe("createJobSchema", () => {
         expect.arrayContaining([
           "fieldName",
           "crop",
+          "productName",
+          "pilotName",
           "droneModel",
           "applicationRate",
           "areaAcres",

@@ -22,6 +22,8 @@ export const HIGH_WIND_ALERT = "High wind, drift risk";
 
 export const FIELD_LIMITS = {
   fieldName: { min: 2, max: 80 },
+  productName: { min: 1, max: 120 },
+  pilotName: { min: 1, max: 80 },
   /** gal/acre; exclusive minimum 0 */
   applicationRate: { exclusiveMin: 0, max: 10 },
   /** acres; exclusive minimum 0 */
