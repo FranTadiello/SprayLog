@@ -1,4 +1,5 @@
 import type { FastifyInstance } from "fastify";
+import cropsRoutes from "./crops/crops.routes.js";
 import droneModelsRoutes from "./drone-models/drone-models.routes.js";
 
 /**
@@ -8,4 +9,5 @@ import droneModelsRoutes from "./drone-models/drone-models.routes.js";
  */
 export async function registerModules(app: FastifyInstance): Promise<void> {
   await app.register(droneModelsRoutes, { prefix: "/drone-models" });
+  await app.register(cropsRoutes, { prefix: "/crops" });
 }
