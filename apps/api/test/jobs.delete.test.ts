@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { buildTestApp, createJob, resetDatabase, seedReferenceData } from "./helpers/index.js";
+import { countActive, countAll, deletedAtOf, rawJob } from "./helpers/soft-delete.js";
 
 const ID_MESSAGE = "id must be a positive integer between 1 and 2147483647.";
 const notFoundMessage = (id: number | string) => `Job ${id} not found.`;
@@ -21,9 +22,12 @@ describe("DELETE /api/jobs/:id", () => {
 
   const del = (id: number | string, extra: Record<string, unknown> = {}) =>
     app.inject({ method: "DELETE", url: `/api/jobs/${id}`, ...extra });
-  const count = () => app.prisma.sprayJob.count();
-  const exists = async (id: number) =>
-    (await app.prisma.sprayJob.findUnique({ where: { id } })) !== null;
+  // DELETE is a soft delete: rows stay in the table. `count` = every row, `active` = not deleted.
+  const count = () => countAll(app.prisma);
+  const active = () => countActive(app.prisma);
+  /** True when the row exists and is NOT soft-deleted. */
+  const isActive = async (id: number) => (await deletedAtOf(app.prisma, id)) === null;
+  const isSoftDeleted = async (id: number) => (await deletedAtOf(app.prisma, id)) instanceof Date;
 
   describe("success", () => {
     it.each([
@@ -36,8 +40,27 @@ describe("DELETE /api/jobs/:id", () => {
       expect(res.statusCode).toBe(204);
       expect(res.body).toBe("");
       expect(res.headers["content-type"]).toBeUndefined();
-      expect(await exists(job.id)).toBe(false);
-      expect(await count()).toBe(0);
+      // Soft delete: the row is still there, stamped with deletedAt (close to now).
+      const row = await rawJob(app.prisma, job.id);
+      expect(row).not.toBeNull();
+      expect(row!.deletedAt).toBeInstanceOf(Date);
+      expect(Math.abs(Date.now() - row!.deletedAt!.getTime())).toBeLessThan(10_000);
+      expect(await count()).toBe(1);
+      expect(await active()).toBe(0);
+    });
+
+    it.each([
+      ["PLANNED", {}],
+      ["IN_PROGRESS", {}],
+      ["COMPLETED", { windMph: 5 }],
+    ] as const)("%s: every column except deletedAt/updatedAt is intact", async (status, extra) => {
+      const job = await createJob(app.prisma, { status, ...extra });
+      expect((await del(job.id)).statusCode).toBe(204);
+      const { deletedAt, updatedAt, ...rest } = (await rawJob(app.prisma, job.id))!;
+      const { deletedAt: _d, updatedAt: _u, ...before } = job;
+      expect(deletedAt).toBeInstanceOf(Date);
+      expect(updatedAt).toBeInstanceOf(Date);
+      expect(rest).toEqual(before);
     });
   });
 
@@ -74,7 +97,9 @@ describe("DELETE /api/jobs/:id", () => {
       });
       expect(adv.statusCode).toBe(404);
       expect(adv.json().error.message).toBe(notFoundMessage(job.id));
-      expect(await count()).toBe(1);
+      // the soft-deleted row is still in the table, but only `other` is active
+      expect(await count()).toBe(2);
+      expect(await active()).toBe(1);
     });
 
     it("documents behavior: a second DELETE is NOT idempotent -> 404 NOT_FOUND", async () => {
@@ -99,9 +124,13 @@ describe("DELETE /api/jobs/:id", () => {
         droneCode: "T25",
       });
       expect(await count()).toBe(3);
+      expect(await active()).toBe(3);
       expect((await del(b.id)).statusCode).toBe(204);
-      expect(await count()).toBe(2);
-      expect(await exists(b.id)).toBe(false);
+      expect(await count()).toBe(3); // nothing physically removed
+      expect(await active()).toBe(2);
+      expect(await isSoftDeleted(b.id)).toBe(true);
+      expect(await isActive(a.id)).toBe(true);
+      expect(await isActive(c.id)).toBe(true);
       expect(await app.prisma.sprayJob.findUnique({ where: { id: a.id } })).toEqual(a);
       expect(await app.prisma.sprayJob.findUnique({ where: { id: c.id } })).toEqual(c);
     });
@@ -129,8 +158,9 @@ describe("DELETE /api/jobs/:id", () => {
       expect(res.statusCode).toBe(404);
       expect(res.json().error.code).toBe("NOT_FOUND");
       expect(res.json().error.message).toBe(notFoundMessage(id));
-      expect(await exists(job.id)).toBe(true);
+      expect(await isActive(job.id)).toBe(true);
       expect(await count()).toBe(1);
+      expect(await active()).toBe(1);
     });
 
     it.each(["abc", "0", "-1", "+1", "1.5", "1e3", "01", "2147483648", "99999999999"])(
@@ -143,6 +173,7 @@ describe("DELETE /api/jobs/:id", () => {
         expect(res.json().error.code).toBe("VALIDATION_ERROR");
         expect(res.json().error.details).toEqual([{ field: "id", message: ID_MESSAGE }]);
         expect(await count()).toBe(2);
+        expect(await active()).toBe(2);
       },
     );
 
@@ -152,7 +183,7 @@ describe("DELETE /api/jobs/:id", () => {
       expect(job.id).toBe(1);
       const res = await del("01");
       expect(res.statusCode).toBe(422);
-      expect(await exists(1)).toBe(true);
+      expect(await isActive(1)).toBe(true);
     });
   });
 
@@ -162,7 +193,7 @@ describe("DELETE /api/jobs/:id", () => {
       const res = await del(job.id, { payload: { force: true } });
       expect(res.statusCode).toBe(204);
       expect(res.body).toBe("");
-      expect(await exists(job.id)).toBe(false);
+      expect(await isSoftDeleted(job.id)).toBe(true);
     });
 
     it("documents behavior: content-type JSON with an empty body", async () => {
@@ -175,7 +206,7 @@ describe("DELETE /api/jobs/:id", () => {
       // handler, so nothing is deleted. (Same as PATCH.)
       expect(res.statusCode).toBe(400);
       expect(res.json().error.code).toBe("BAD_REQUEST");
-      expect(await exists(job.id)).toBe(true);
+      expect(await isActive(job.id)).toBe(true);
     });
 
     it("documents behavior: query string is ignored (?force=true still just deletes)", async () => {
@@ -183,8 +214,8 @@ describe("DELETE /api/jobs/:id", () => {
       const keep = await createJob(app.prisma, { fieldName: "Keep" });
       const res = await app.inject({ method: "DELETE", url: `/api/jobs/${job.id}?force=true` });
       expect(res.statusCode).toBe(204);
-      expect(await exists(job.id)).toBe(false);
-      expect(await exists(keep.id)).toBe(true);
+      expect(await isSoftDeleted(job.id)).toBe(true);
+      expect(await isActive(keep.id)).toBe(true);
     });
 
     it("documents behavior: DELETE on the collection has no route -> 404", async () => {
@@ -193,7 +224,7 @@ describe("DELETE /api/jobs/:id", () => {
       expect(res.statusCode).toBe(404);
       expect(res.json().error.code).toBe("NOT_FOUND");
       expect(res.json().error.message).toBe("Route DELETE /api/jobs not found.");
-      expect(await exists(job.id)).toBe(true);
+      expect(await isActive(job.id)).toBe(true);
     });
   });
 
@@ -206,8 +237,12 @@ describe("DELETE /api/jobs/:id", () => {
         expect(codes).toEqual([204, 404]);
         const notFound = results.find((r) => r.statusCode === 404)!;
         expect(notFound.json().error.message).toBe(notFoundMessage(job.id));
-        expect(await exists(job.id)).toBe(false);
+        // one row, soft-deleted exactly once
+        expect(await app.prisma.sprayJob.count({ where: { id: job.id } })).toBe(1);
+        expect(await isSoftDeleted(job.id)).toBe(true);
       }
+      expect(await count()).toBe(5);
+      expect(await active()).toBe(0);
     });
 
     it("two parallel DELETEs of different jobs both succeed", async () => {
@@ -215,10 +250,13 @@ describe("DELETE /api/jobs/:id", () => {
       const b = await createJob(app.prisma, { fieldName: "Job B" });
       const results = await Promise.all([del(a.id), del(b.id)]);
       expect(results.map((r) => r.statusCode)).toEqual([204, 204]);
-      expect(await count()).toBe(0);
+      expect(await count()).toBe(2);
+      expect(await active()).toBe(0);
+      expect(await isSoftDeleted(a.id)).toBe(true);
+      expect(await isSoftDeleted(b.id)).toBe(true);
     });
 
-    it("parallel advance and DELETE: row gone, only 200/204/404 (never 500)", async () => {
+    it("parallel advance and DELETE: row soft-deleted, only 200/204/404 (never 500)", async () => {
       for (let i = 0; i < 5; i++) {
         const job = await createJob(app.prisma, { fieldName: `Adv ${i}` });
         const [adv, rm] = await Promise.all([
@@ -228,7 +266,7 @@ describe("DELETE /api/jobs/:id", () => {
         expect([200, 404]).toContain(adv.statusCode);
         expect([204, 404]).toContain(rm.statusCode);
         expect(rm.statusCode).toBe(204); // the job existed, so the delete always wins or follows
-        expect(await exists(job.id)).toBe(false);
+        expect(await isSoftDeleted(job.id)).toBe(true);
       }
     });
   });
