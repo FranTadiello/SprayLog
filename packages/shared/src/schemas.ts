@@ -67,8 +67,16 @@ export const createJobSchema = z.object({
   windMph: windMph.nullish(),
 });
 
-/** Partial update; status changes are validated separately by assertCanAdvance. */
-export const updateJobSchema = z
+/**
+ * Partial update (PATCH). Status is NOT editable here: it only moves through the
+ * advance endpoint (assertCanAdvance), so a body carrying `status` is rejected
+ * with an issue on path ["status"]. Other unknown keys are stripped, like in
+ * createJobSchema.
+ *
+ * At least one field must have a value other than `undefined` (`windMph: null`
+ * counts: it clears the wind). The "at least one field" issue has an empty path.
+ */
+const updateJobFields = z
   .object({
     fieldName,
     crop,
@@ -79,10 +87,25 @@ export const updateJobSchema = z
     areaAcres,
     scheduledDate,
     windMph: windMph.nullable(),
-    status: jobStatusSchema,
   })
   .partial()
-  .refine((v) => Object.keys(v).length > 0, "At least one field must be provided.");
+  .refine(
+    (v) => Object.values(v).some((x) => x !== undefined),
+    "At least one field must be provided.",
+  );
+
+export const updateJobSchema = z
+  .unknown()
+  .superRefine((v, ctx) => {
+    if (typeof v === "object" && v !== null && (v as { status?: unknown }).status !== undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["status"],
+        message: "Status cannot be changed here; use the advance endpoint.",
+      });
+    }
+  })
+  .pipe(updateJobFields);
 
 export const listJobsQuerySchema = z.object({
   status: jobStatusSchema.optional(),

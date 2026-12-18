@@ -1,5 +1,11 @@
-import { describe, expect, it } from "vitest";
-import { createJobSchema, jobStatusSchema, listJobsQuerySchema, updateJobSchema } from "../schemas";
+import { describe, expect, expectTypeOf, it } from "vitest";
+import {
+  createJobSchema,
+  jobStatusSchema,
+  listJobsQuerySchema,
+  updateJobSchema,
+  type UpdateJobInput,
+} from "../schemas";
 
 const valid = {
   fieldName: "North 40",
@@ -216,7 +222,20 @@ describe("updateJobSchema", () => {
 
   it("accepts a single field", () => {
     expect(updateJobSchema.safeParse({ fieldName: "East Quarter" }).success).toBe(true);
-    expect(updateJobSchema.safeParse({ status: "IN_PROGRESS" }).success).toBe(true);
+  });
+
+  it.each([
+    ["fieldName", "East Quarter"],
+    ["crop", "Soybeans"],
+    ["productName", "x"],
+    ["pilotName", "John Roe"],
+    ["droneModel", "T50"],
+    ["applicationRate", 3],
+    ["areaAcres", 10],
+    ["scheduledDate", "2026-12-30"],
+    ["windMph", 4],
+  ])("accepts %s alone", (key, value) => {
+    expect(updateJobSchema.safeParse({ [key]: value }).success).toBe(true);
   });
 
   it("accepts wind as a number or null (clearing the wind)", () => {
@@ -226,7 +245,7 @@ describe("updateJobSchema", () => {
   });
 
   it("accepts a full body", () => {
-    expect(updateJobSchema.safeParse({ ...valid, windMph: 5, status: "PLANNED" }).success).toBe(true);
+    expect(updateJobSchema.safeParse({ ...valid, windMph: 5 }).success).toBe(true);
   });
 
   it("applies the same limits as create", () => {
@@ -239,11 +258,48 @@ describe("updateJobSchema", () => {
     expect(updateJobSchema.safeParse({ crop: "Rice" }).success).toBe(false);
     expect(updateJobSchema.safeParse({ droneModel: "T30" }).success).toBe(false);
     expect(updateJobSchema.safeParse({ scheduledDate: "2026-02-30" }).success).toBe(false);
-    expect(updateJobSchema.safeParse({ status: "DONE" }).success).toBe(false);
   });
 
-  it("rejects an explicit undefined-only body", () => {
-    expect(updateJobSchema.safeParse({ fieldName: undefined }).success).toBe(true);
+  it.each(["PLANNED", "IN_PROGRESS", "COMPLETED", "DONE"])("rejects status %s (status is not editable)", (status) => {
+    const r = updateJobSchema.safeParse({ status });
+    expect(r.success).toBe(false);
+    expect(firstMessage(r)).toBe("Status cannot be changed here; use the advance endpoint.");
+    if (!r.success) expect(r.error.issues[0]?.path).toEqual(["status"]);
+  });
+
+  it("rejects status even alongside valid fields", () => {
+    const r = updateJobSchema.safeParse({ productName: "x", status: "COMPLETED" });
+    expect(r.success).toBe(false);
+    expect(firstMessage(r)).toBe("Status cannot be changed here; use the advance endpoint.");
+  });
+
+  it("tolerates other unknown keys (stripped), like create", () => {
+    const r = updateJobSchema.safeParse({ productName: "x", junk: 1 });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data).toEqual({ productName: "x" });
+  });
+
+  it("rejects non-object bodies", () => {
+    expect(updateJobSchema.safeParse(null).success).toBe(false);
+    expect(updateJobSchema.safeParse("x").success).toBe(false);
+  });
+
+  it("rejects undefined-only bodies with an empty issue path", () => {
+    for (const body of [{ fieldName: undefined }, { windMph: undefined }]) {
+      const r = updateJobSchema.safeParse(body);
+      expect(r.success).toBe(false);
+      expect(firstMessage(r)).toBe("At least one field must be provided.");
+      if (!r.success) expect(r.error.issues[0]?.path).toEqual([]);
+    }
+  });
+
+  it("counts windMph: null as provided", () => {
+    expect(updateJobSchema.safeParse({ windMph: null }).success).toBe(true);
+  });
+
+  it("has no status in the inferred type", () => {
+    expectTypeOf<UpdateJobInput>().not.toHaveProperty("status");
+    expectTypeOf<UpdateJobInput>().toHaveProperty("windMph");
   });
 });
 
