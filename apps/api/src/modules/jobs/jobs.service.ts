@@ -1,4 +1,14 @@
-import { assertCanEdit, type CreateJobInput, type ListJobsQuery, type UpdateJobInput } from "@spraylog/shared";
+import {
+  assertCanAdvance,
+  assertCanEdit,
+  InvalidStatusTransitionError,
+  nextStatus,
+  resolveEffectiveWind,
+  type AdvanceJobInput,
+  type CreateJobInput,
+  type ListJobsQuery,
+  type UpdateJobInput,
+} from "@spraylog/shared";
 import { NotFoundError, ValidationError } from "../../errors/app-error.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import { toJobDto } from "./jobs.mapper.js";
@@ -96,6 +106,43 @@ export class JobsService {
       // The row was deleted between the lookup and the update.
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
         throw notFound(id);
+      }
+      throw error;
+    }
+  }
+
+  /**
+   * Order of checks: job lookup (404) -> next status computed by the server (409 when already
+   * COMPLETED) -> assertCanAdvance with the effective wind (409/422) -> one conditional write.
+   * The body wind, if any, is saved together with the new status, never on its own.
+   */
+  async advance(id: number, input: AdvanceJobInput): Promise<JobDto> {
+    const row = await this.repository.findById(id);
+    if (!row) {
+      throw notFound(id);
+    }
+
+    const to = nextStatus(row.status);
+    if (to === null) {
+      // Nothing follows COMPLETED: report it as a self-transition.
+      throw new InvalidStatusTransitionError(row.status, row.status);
+    }
+    assertCanAdvance(row, to, resolveEffectiveWind(row.windMph, input.windMph));
+
+    try {
+      const updated = await this.repository.updateStatus(id, row.status, {
+        status: to,
+        ...(input.windMph !== undefined && { windMph: input.windMph }),
+      });
+      return toJobDto(updated);
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+        // No row in the expected status: it was deleted, or a concurrent advance won.
+        const latest = await this.repository.findById(id);
+        if (!latest) {
+          throw notFound(id);
+        }
+        throw new InvalidStatusTransitionError(latest.status, to);
       }
       throw error;
     }

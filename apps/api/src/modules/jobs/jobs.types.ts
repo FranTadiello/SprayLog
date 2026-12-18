@@ -22,6 +22,12 @@ export interface CreateJobData {
 /** Persistence input for a partial update: only the provided fields are written. */
 export type UpdateJobData = Partial<CreateJobData>;
 
+/** Persistence input for a status advance, with the wind that goes with it, if sent. */
+export interface AdvanceJobData {
+  status: JobStatus;
+  windMph?: number;
+}
+
 /** Contract shared by every job endpoint. Totals are derived at read time. */
 export interface JobDto {
   id: number;
