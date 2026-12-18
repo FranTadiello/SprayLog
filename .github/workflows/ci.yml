@@ -1,0 +1,74 @@
+# CI for SprayLog: on every pull request to main (and on pushes to main) this
+# runs the API + shared checks: typecheck of every workspace and the full test
+# suite against a real Postgres service container.
+# The `web` and `e2e` jobs are added in later slices (C2, C3).
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  api-and-shared:
+    name: API and shared
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          # Throwaway credentials for the service container only.
+          POSTGRES_USER: spraylog
+          POSTGRES_PASSWORD: spraylog_ci
+          POSTGRES_DB: spraylog
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U spraylog -d spraylog"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://spraylog:spraylog_ci@localhost:5432/spraylog
+      DATABASE_URL_TEST: postgresql://spraylog:spraylog_ci@localhost:5432/spraylog_test
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npm run db:generate -w @spraylog/api
+
+      # The service only creates `spraylog`; the tests use a separate database.
+      # psql ships with the ubuntu-latest runner image.
+      - name: Create test database
+        run: psql "postgresql://spraylog:spraylog_ci@localhost:5432/spraylog" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE spraylog_test'
+
+      - name: Apply migrations to test database
+        run: npm run db:test:prepare -w @spraylog/api
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
