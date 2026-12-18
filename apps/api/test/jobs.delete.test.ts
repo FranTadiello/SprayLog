@@ -196,17 +196,16 @@ describe("DELETE /api/jobs/:id", () => {
       expect(await isSoftDeleted(job.id)).toBe(true);
     });
 
-    it("documents behavior: content-type JSON with an empty body", async () => {
+    it("content-type JSON with an empty body is treated as no body -> 204 and soft-deleted", async () => {
       const job = await createJob(app.prisma);
       const res = await del(job.id, {
         headers: { "content-type": "application/json" },
         payload: "",
       });
-      // Fastify's JSON parser also runs for DELETE: an empty JSON body is rejected before the
-      // handler, so nothing is deleted. (Same as PATCH.)
-      expect(res.statusCode).toBe(400);
-      expect(res.json().error.code).toBe("BAD_REQUEST");
-      expect(await isActive(job.id)).toBe(true);
+      expect(res.statusCode).toBe(204);
+      expect(res.body).toBe("");
+      expect(await isSoftDeleted(job.id)).toBe(true);
+      expect(await count()).toBe(1);
     });
 
     it("documents behavior: query string is ignored (?force=true still just deletes)", async () => {

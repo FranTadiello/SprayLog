@@ -462,11 +462,12 @@ describe("PATCH /api/jobs/:id", () => {
         expect(await row(job.id)).toEqual(job);
       });
 
-      it("application/json with an empty body -> 400 BAD_REQUEST", async () => {
+      it("application/json with an empty body is treated as no body -> 422 'At least one field must be provided.'", async () => {
         const job = await createJob(app.prisma);
         const res = await patchRaw(job.id, "");
-        expect(res.statusCode).toBe(400);
-        expect(res.json().error.code).toBe("BAD_REQUEST");
+        expect(res.statusCode).toBe(422);
+        expect(res.json().error.code).toBe("VALIDATION_ERROR");
+        expect(JSON.stringify(res.json().error)).toContain(AT_LEAST_ONE);
         expect(await row(job.id)).toEqual(job);
       });
 
