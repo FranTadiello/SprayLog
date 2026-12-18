@@ -4,7 +4,8 @@ import { COMPLETE_BLOCK_WIND_MPH, type JobStatus } from "./constants";
 export type DomainErrorCode =
   | "INVALID_STATUS_TRANSITION"
   | "WIND_REQUIRED"
-  | "WIND_TOO_HIGH";
+  | "WIND_TOO_HIGH"
+  | "JOB_NOT_EDITABLE";
 
 export class DomainError extends Error {
   readonly code: DomainErrorCode;
@@ -46,5 +47,14 @@ export class WindTooHighError extends DomainError {
       `Cannot complete job: wind is ${windMph} mph (limit is below ${COMPLETE_BLOCK_WIND_MPH} mph).`,
     );
     this.windMph = windMph;
+  }
+}
+
+export class JobNotEditableError extends DomainError {
+  readonly status: JobStatus;
+
+  constructor(status: JobStatus = "COMPLETED") {
+    super("JOB_NOT_EDITABLE", "Completed jobs cannot be edited.");
+    this.status = status;
   }
 }
