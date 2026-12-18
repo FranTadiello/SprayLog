@@ -20,7 +20,11 @@ describe("basic accessibility", () => {
 
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
 
-    for (const control of [...screen.queryAllByRole("button"), ...screen.queryAllByRole("switch"), ...screen.queryAllByRole("link")]) {
+    for (const control of [
+      ...screen.queryAllByRole("button"),
+      ...screen.queryAllByRole("switch"),
+      ...screen.queryAllByRole("link"),
+    ]) {
       expect(control, control.outerHTML).toHaveAccessibleName();
     }
 

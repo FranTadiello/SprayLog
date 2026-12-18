@@ -1,11 +1,7 @@
 import { COMPLETE_BLOCK_WIND_MPH, type JobStatus } from "./constants";
 
 /** HTTP-agnostic codes; the API layer maps them to status codes. */
-export type DomainErrorCode =
-  | "INVALID_STATUS_TRANSITION"
-  | "WIND_REQUIRED"
-  | "WIND_TOO_HIGH"
-  | "JOB_NOT_EDITABLE";
+export type DomainErrorCode = "INVALID_STATUS_TRANSITION" | "WIND_REQUIRED" | "WIND_TOO_HIGH" | "JOB_NOT_EDITABLE";
 
 export class DomainError extends Error {
   readonly code: DomainErrorCode;

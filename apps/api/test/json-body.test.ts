@@ -5,15 +5,30 @@ import { countActive, countAll, rawJob } from "./helpers/soft-delete.js";
 
 const JSON_CT = { "content-type": "application/json" };
 const REQUIRED = [
-  "applicationRate", "areaAcres", "crop", "droneModel", "fieldName", "pilotName", "productName", "scheduledDate",
+  "applicationRate",
+  "areaAcres",
+  "crop",
+  "droneModel",
+  "fieldName",
+  "pilotName",
+  "productName",
+  "scheduledDate",
 ].sort();
 const AT_LEAST_ONE = "At least one field must be provided.";
 const BAD_REQUEST = { error: { code: "BAD_REQUEST", message: "Malformed or unsupported request." } };
 const WHITESPACE = ["  ", "\n", "\r\n\t"];
 
 const validCreate = (o: Record<string, unknown> = {}) => ({
-  fieldName: "North 40", crop: "Corn", productName: "Glyphosate", pilotName: "Jane Doe",
-  droneModel: "T50", applicationRate: 2.5, areaAcres: 100, scheduledDate: "2026-12-22", windMph: 5, ...o,
+  fieldName: "North 40",
+  crop: "Corn",
+  productName: "Glyphosate",
+  pilotName: "Jane Doe",
+  droneModel: "T50",
+  applicationRate: 2.5,
+  areaAcres: 100,
+  scheduledDate: "2026-12-22",
+  windMph: 5,
+  ...o,
 });
 
 describe("application/json body parser (integration)", () => {
@@ -40,7 +55,7 @@ describe("application/json body parser (integration)", () => {
   const remove = (id: number, payload?: string, headers: Headers = JSON_CT) =>
     app.inject({ method: "DELETE", url: `/api/jobs/${id}`, headers, payload });
   const row = (id: number) => app.prisma.sprayJob.findUniqueOrThrow({ where: { id } });
-  const fieldsOf = (res: { json: () => any }) =>
+  const fieldsOf = (res: Awaited<ReturnType<typeof app.inject>>) =>
     [...new Set((res.json().error.details as { field: string }[]).map((d) => d.field))].sort();
 
   // "No body" variants: every one must behave exactly like a request without a body.
@@ -218,8 +233,8 @@ describe("application/json body parser (integration)", () => {
       }
       expect(await countAll(app.prisma)).toBe(1);
       expect(await row(job.id)).toEqual(job);
-      expect(({} as any).x).toBeUndefined();
-      expect((Object.prototype as any).x).toBeUndefined();
+      expect(({} as Record<string, unknown>).x).toBeUndefined();
+      expect((Object.prototype as Record<string, unknown>).x).toBeUndefined();
     });
   });
 
@@ -291,10 +306,13 @@ describe("application/json body parser (integration)", () => {
   });
 
   describe("GET routes and health are unaffected", () => {
-    it.each(["/api/jobs", "/api/crops", "/api/drone-models"])("GET %s with JSON header and no body -> 200", async (url) => {
-      const res = await app.inject({ method: "GET", url, headers: JSON_CT });
-      expect(res.statusCode).toBe(200);
-    });
+    it.each(["/api/jobs", "/api/crops", "/api/drone-models"])(
+      "GET %s with JSON header and no body -> 200",
+      async (url) => {
+        const res = await app.inject({ method: "GET", url, headers: JSON_CT });
+        expect(res.statusCode).toBe(200);
+      },
+    );
 
     it("GET /api/jobs/:id with JSON header", async () => {
       const job = await createJob(app.prisma);

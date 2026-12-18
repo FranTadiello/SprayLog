@@ -20,11 +20,7 @@ export function canAdvance(from: JobStatus, to: JobStatus): boolean {
  * or WindTooHighError (wind >= 15 mph).
  * `windMph` is the wind that will be on the job after the update.
  */
-export function assertCanAdvance(
-  job: { status: JobStatus },
-  to: JobStatus,
-  windMph?: number | null,
-): void {
+export function assertCanAdvance(job: { status: JobStatus }, to: JobStatus, windMph?: number | null): void {
   if (!canAdvance(job.status, to)) {
     throw new InvalidStatusTransitionError(job.status, to);
   }
@@ -33,7 +29,6 @@ export function assertCanAdvance(
     if (!canCompleteWithWind(windMph)) throw new WindTooHighError(windMph);
   }
 }
-
 
 /**
  * Wind to use when advancing a job: the wind sent in the request body when

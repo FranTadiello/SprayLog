@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { JOB_STATUSES, type JobStatus } from "../constants";
-import {
-  DomainError,
-  InvalidStatusTransitionError,
-  WindRequiredError,
-  WindTooHighError,
-} from "../errors";
+import { DomainError, InvalidStatusTransitionError, WindRequiredError, WindTooHighError } from "../errors";
 import { assertCanAdvance, canAdvance, nextStatus, resolveEffectiveWind } from "../status";
 
 describe("nextStatus", () => {
@@ -44,9 +39,7 @@ describe("assertCanAdvance", () => {
   });
 
   it.each([undefined, null])("requires wind to complete (wind = %s)", (wind) => {
-    expect(() => assertCanAdvance({ status: "IN_PROGRESS" }, "COMPLETED", wind)).toThrow(
-      WindRequiredError,
-    );
+    expect(() => assertCanAdvance({ status: "IN_PROGRESS" }, "COMPLETED", wind)).toThrow(WindRequiredError);
   });
 
   it("requires wind to complete when the argument is omitted", () => {
@@ -54,9 +47,7 @@ describe("assertCanAdvance", () => {
   });
 
   it.each([15, 15.01, 30])("blocks completion when wind is %s (>= 15)", (wind) => {
-    expect(() => assertCanAdvance({ status: "IN_PROGRESS" }, "COMPLETED", wind)).toThrow(
-      WindTooHighError,
-    );
+    expect(() => assertCanAdvance({ status: "IN_PROGRESS" }, "COMPLETED", wind)).toThrow(WindTooHighError);
   });
 
   it("treats wind = 0 as recorded (not missing)", () => {
@@ -64,30 +55,18 @@ describe("assertCanAdvance", () => {
   });
 
   it("rejects skipping PLANNED -> COMPLETED, even with valid wind", () => {
-    expect(() => assertCanAdvance({ status: "PLANNED" }, "COMPLETED", 5)).toThrow(
-      InvalidStatusTransitionError,
-    );
+    expect(() => assertCanAdvance({ status: "PLANNED" }, "COMPLETED", 5)).toThrow(InvalidStatusTransitionError);
   });
 
   it("rejects going back, staying, and leaving COMPLETED", () => {
-    expect(() => assertCanAdvance({ status: "IN_PROGRESS" }, "PLANNED")).toThrow(
-      InvalidStatusTransitionError,
-    );
-    expect(() => assertCanAdvance({ status: "PLANNED" }, "PLANNED")).toThrow(
-      InvalidStatusTransitionError,
-    );
-    expect(() => assertCanAdvance({ status: "COMPLETED" }, "COMPLETED", 5)).toThrow(
-      InvalidStatusTransitionError,
-    );
-    expect(() => assertCanAdvance({ status: "COMPLETED" }, "IN_PROGRESS")).toThrow(
-      InvalidStatusTransitionError,
-    );
+    expect(() => assertCanAdvance({ status: "IN_PROGRESS" }, "PLANNED")).toThrow(InvalidStatusTransitionError);
+    expect(() => assertCanAdvance({ status: "PLANNED" }, "PLANNED")).toThrow(InvalidStatusTransitionError);
+    expect(() => assertCanAdvance({ status: "COMPLETED" }, "COMPLETED", 5)).toThrow(InvalidStatusTransitionError);
+    expect(() => assertCanAdvance({ status: "COMPLETED" }, "IN_PROGRESS")).toThrow(InvalidStatusTransitionError);
   });
 
   it("checks the transition before the wind rule", () => {
-    expect(() => assertCanAdvance({ status: "PLANNED" }, "COMPLETED", 99)).toThrow(
-      InvalidStatusTransitionError,
-    );
+    expect(() => assertCanAdvance({ status: "PLANNED" }, "COMPLETED", 99)).toThrow(InvalidStatusTransitionError);
   });
 });
 
@@ -132,7 +111,8 @@ describe("resolveEffectiveWind", () => {
   it("body wins over stored", () => expect(resolveEffectiveWind(12, 8)).toBe(8));
   it("uses stored when body is undefined", () => expect(resolveEffectiveWind(12, undefined)).toBe(12));
   it("null stored and no body -> undefined", () => expect(resolveEffectiveWind(null, undefined)).toBeUndefined());
-  it("undefined stored and no body -> undefined", () => expect(resolveEffectiveWind(undefined, undefined)).toBeUndefined());
+  it("undefined stored and no body -> undefined", () =>
+    expect(resolveEffectiveWind(undefined, undefined)).toBeUndefined());
   it("body 0 wins over stored 12 (zero is a value)", () => expect(resolveEffectiveWind(12, 0)).toBe(0));
   it("stored 0 is kept when no body", () => expect(resolveEffectiveWind(0, undefined)).toBe(0));
   it("body used when nothing stored", () => expect(resolveEffectiveWind(null, 7)).toBe(7));

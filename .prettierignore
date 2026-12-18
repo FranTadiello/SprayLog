@@ -1,0 +1,15 @@
+# Build output and dependencies
+dist
+node_modules
+coverage
+playwright-report
+test-results
+
+# Generated Prisma client
+apps/api/src/generated
+
+# Lockfile, migrations and plan docs are never formatted
+package-lock.json
+**/migrations/**
+docs/
+*.png

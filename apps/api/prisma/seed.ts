@@ -27,12 +27,78 @@ type SeedJob = {
 };
 
 const JOBS: SeedJob[] = [
-  { fieldName: "North 40", crop: "Corn", productName: "Headline AMP fungicide", applicationRate: 2.5, areaAcres: 120, drone: "T50", pilotName: "Jake Miller", scheduledDate: "2026-12-22", windMph: null, status: "PLANNED" },
-  { fieldName: "River Bottom", crop: "Soybeans", productName: "Glyphosate", applicationRate: 3, areaAcres: 85.5, drone: "T40", pilotName: "Sara Lopez", scheduledDate: "2026-12-23", windMph: 6, status: "PLANNED" },
-  { fieldName: "Hilltop Pasture", crop: "Pasture", productName: "2,4-D herbicide", applicationRate: 2, areaAcres: 300, drone: "T25", pilotName: "Tom Becker", scheduledDate: "2026-12-18", windMph: 8, status: "IN_PROGRESS" },
-  { fieldName: "East Quarter", crop: "Wheat", productName: "Prosaro fungicide", applicationRate: 2.25, areaAcres: 160, drone: "T50", pilotName: "Jake Miller", scheduledDate: "2026-12-17", windMph: 11.5, status: "IN_PROGRESS" }, // high wind alert
-  { fieldName: "Creek Side", crop: "Corn", productName: "Urea foliar fertilizer", applicationRate: 4, areaAcres: 52.25, drone: "T40", pilotName: "Sara Lopez", scheduledDate: "2026-12-10", windMph: 6.5, status: "COMPLETED" },
-  { fieldName: "South Field", crop: "Other", productName: "Cover crop seed mix", applicationRate: 1.5, areaAcres: 240, drone: "T25", pilotName: "Tom Becker", scheduledDate: "2026-12-05", windMph: 12, status: "COMPLETED" }, // high wind alert, still < 15
+  {
+    fieldName: "North 40",
+    crop: "Corn",
+    productName: "Headline AMP fungicide",
+    applicationRate: 2.5,
+    areaAcres: 120,
+    drone: "T50",
+    pilotName: "Jake Miller",
+    scheduledDate: "2026-12-22",
+    windMph: null,
+    status: "PLANNED",
+  },
+  {
+    fieldName: "River Bottom",
+    crop: "Soybeans",
+    productName: "Glyphosate",
+    applicationRate: 3,
+    areaAcres: 85.5,
+    drone: "T40",
+    pilotName: "Sara Lopez",
+    scheduledDate: "2026-12-23",
+    windMph: 6,
+    status: "PLANNED",
+  },
+  {
+    fieldName: "Hilltop Pasture",
+    crop: "Pasture",
+    productName: "2,4-D herbicide",
+    applicationRate: 2,
+    areaAcres: 300,
+    drone: "T25",
+    pilotName: "Tom Becker",
+    scheduledDate: "2026-12-18",
+    windMph: 8,
+    status: "IN_PROGRESS",
+  },
+  {
+    fieldName: "East Quarter",
+    crop: "Wheat",
+    productName: "Prosaro fungicide",
+    applicationRate: 2.25,
+    areaAcres: 160,
+    drone: "T50",
+    pilotName: "Jake Miller",
+    scheduledDate: "2026-12-17",
+    windMph: 11.5,
+    status: "IN_PROGRESS",
+  }, // high wind alert
+  {
+    fieldName: "Creek Side",
+    crop: "Corn",
+    productName: "Urea foliar fertilizer",
+    applicationRate: 4,
+    areaAcres: 52.25,
+    drone: "T40",
+    pilotName: "Sara Lopez",
+    scheduledDate: "2026-12-10",
+    windMph: 6.5,
+    status: "COMPLETED",
+  },
+  {
+    fieldName: "South Field",
+    crop: "Other",
+    productName: "Cover crop seed mix",
+    applicationRate: 1.5,
+    areaAcres: 240,
+    drone: "T25",
+    pilotName: "Tom Becker",
+    scheduledDate: "2026-12-05",
+    windMph: 12,
+    status: "COMPLETED",
+  }, // high wind alert, still < 15
 ];
 
 async function main() {

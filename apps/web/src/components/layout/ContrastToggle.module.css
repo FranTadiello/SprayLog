@@ -19,7 +19,9 @@
   height: 24px;
   border: var(--border-default) solid var(--color-border-inverse);
   border-radius: var(--radius-pill);
-  transition: background-color 0.15s, border-color 0.15s;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
 }
 
 .knob {
@@ -31,7 +33,9 @@
   margin-top: -8px;
   border-radius: 50%;
   background: var(--color-border-inverse);
-  transition: transform 0.15s, background-color 0.15s;
+  transition:
+    transform 0.15s,
+    background-color 0.15s;
 }
 
 .toggle[aria-checked="true"] .track {

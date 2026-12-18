@@ -20,8 +20,7 @@ const valid = {
   scheduledDate: "2026-12-22",
 };
 
-const create = (overrides: Record<string, unknown>) =>
-  createJobSchema.safeParse({ ...valid, ...overrides });
+const create = (overrides: Record<string, unknown>) => createJobSchema.safeParse({ ...valid, ...overrides });
 
 /** Message of the first issue, or undefined when parsing succeeded. */
 const firstMessage = (r: { success: boolean; error?: { issues: { message: string }[] } }) =>

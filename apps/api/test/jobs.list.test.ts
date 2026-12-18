@@ -71,9 +71,7 @@ describe("GET /api/jobs", () => {
       await createJob(app.prisma, { status: "COMPLETED", windMph: 5 });
       const jobs = await list();
       expect(jobs).toHaveLength(3);
-      expect(new Set(jobs.map((j) => j.status))).toEqual(
-        new Set(["PLANNED", "IN_PROGRESS", "COMPLETED"]),
-      );
+      expect(new Set(jobs.map((j) => j.status))).toEqual(new Set(["PLANNED", "IN_PROGRESS", "COMPLETED"]));
     });
 
     it("returns each item with exactly the DTO keys and computed fields", async () => {

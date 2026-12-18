@@ -2,8 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { CropsRepository } from "../../src/modules/crops/crops.repository.js";
 import { CropsService } from "../../src/modules/crops/crops.service.js";
 
-const fakeRepo = (findAll: () => Promise<unknown[]>) =>
-  ({ findAll: vi.fn(findAll) }) as unknown as CropsRepository;
+const fakeRepo = (findAll: () => Promise<unknown[]>) => ({ findAll: vi.fn(findAll) }) as unknown as CropsRepository;
 
 describe("CropsService.list", () => {
   it("maps rows to DTOs with only id and name", async () => {

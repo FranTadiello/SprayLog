@@ -10,7 +10,8 @@ function collectCss(dir: string): Record<string, string> {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, entry.name);
     if (entry.isDirectory()) Object.assign(out, collectCss(full));
-    else if (entry.name.endsWith(".css")) out["/src/" + relative(srcDir, full).replaceAll("\\", "/")] = readFileSync(full, "utf8");
+    else if (entry.name.endsWith(".css"))
+      out["/src/" + relative(srcDir, full).replaceAll("\\", "/")] = readFileSync(full, "utf8");
   }
   return out;
 }
