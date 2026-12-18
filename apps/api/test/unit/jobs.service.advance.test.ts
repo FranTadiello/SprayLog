@@ -159,12 +159,12 @@ describe("JobsService.advance", () => {
 });
 
 describe("JobsRepository.updateStatus", () => {
-  it("updates where id AND the expected status, with relations included", async () => {
+  it("updates where id AND the expected status AND not soft-deleted, with relations included", async () => {
     const update = vi.fn(async () => row());
     const repository = new JobsRepository({ sprayJob: { update } } as never);
     await repository.updateStatus(7, "PLANNED", { status: "IN_PROGRESS", windMph: 3 });
     expect(update).toHaveBeenCalledWith({
-      where: { id: 7, status: "PLANNED" },
+      where: { id: 7, status: "PLANNED", deletedAt: null },
       data: { status: "IN_PROGRESS", windMph: 3 },
       include: { crop: true, droneModel: true },
     });

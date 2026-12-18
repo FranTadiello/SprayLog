@@ -50,8 +50,10 @@ model SprayJob {
   status          JobStatus  @default(PLANNED)
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
+  deletedAt       DateTime? // soft delete: set = hidden from every query
 
   @@index([status])
   @@index([scheduledDate])
+  @@index([deletedAt])
   @@map("spray_jobs")
 }

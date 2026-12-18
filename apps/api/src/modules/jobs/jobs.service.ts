@@ -148,7 +148,7 @@ export class JobsService {
     }
   }
 
-  /** Allowed for every status. One atomic delete; a missing (or just-deleted) row is a 404. */
+  /** Allowed for every status. One atomic soft delete; a missing or already-deleted row is a 404. */
   async delete(id: number): Promise<void> {
     try {
       await this.repository.delete(id);

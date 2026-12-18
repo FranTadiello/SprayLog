@@ -74,11 +74,32 @@ describe("JobsService.delete", () => {
 });
 
 describe("JobsRepository.delete", () => {
-  it("calls prisma.sprayJob.delete with { where: { id } }", async () => {
-    const del = vi.fn(async () => ({}));
-    const repository = new JobsRepository({ sprayJob: { delete: del } } as never);
+  it("soft-deletes: prisma.sprayJob.update with { where: { id, deletedAt: null }, data: { deletedAt: Date } }", async () => {
+    const update = vi.fn(async (_args: unknown) => ({}));
+    const del = vi.fn();
+    const repository = new JobsRepository({ sprayJob: { update, delete: del } } as never);
+    const before = Date.now();
     await expect(repository.delete(9)).resolves.toBeUndefined();
-    expect(del).toHaveBeenCalledTimes(1);
-    expect(del).toHaveBeenCalledWith({ where: { id: 9 } });
+    const after = Date.now();
+    expect(update).toHaveBeenCalledTimes(1);
+    const args = update.mock.calls[0]![0] as {
+      where: unknown;
+      data: { deletedAt: Date };
+    };
+    expect(args.where).toEqual({ id: 9, deletedAt: null });
+    expect(Object.keys(args.data)).toEqual(["deletedAt"]);
+    expect(args.data.deletedAt).toBeInstanceOf(Date);
+    expect(args.data.deletedAt.getTime()).toBeGreaterThanOrEqual(before);
+    expect(args.data.deletedAt.getTime()).toBeLessThanOrEqual(after);
+    expect(del).not.toHaveBeenCalled(); // never a physical delete
+  });
+
+  it("propagates the Prisma rejection (P2025) from update unchanged", async () => {
+    const error = prismaError("P2025");
+    const update = vi.fn(async () => {
+      throw error;
+    });
+    const repository = new JobsRepository({ sprayJob: { update } } as never);
+    await expect(repository.delete(9)).rejects.toBe(error);
   });
 });

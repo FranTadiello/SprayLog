@@ -1,8 +1,21 @@
 import type { JobStatus } from "@spraylog/shared";
-import type { Crop, DroneModel, PrismaClient } from "../../generated/prisma/client.js";
-import type { AdvanceJobData, CreateJobData, JobWithRelations, UpdateJobData } from "./jobs.types.js";
+import type {
+  Crop,
+  DroneModel,
+  PrismaClient,
+} from "../../generated/prisma/client.js";
+import type {
+  AdvanceJobData,
+  CreateJobData,
+  JobWithRelations,
+  UpdateJobData,
+} from "./jobs.types.js";
 
 const withRelations = { crop: true, droneModel: true } as const;
+
+// Soft-deleted rows behave as nonexistent. The filter lives here, in one place, and is spread
+// into every query so no caller (or future query) can forget it.
+const notDeleted = { deletedAt: null } as const;
 
 export class JobsRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -17,7 +30,7 @@ export class JobsRepository {
 
   findAll(status?: JobStatus): Promise<JobWithRelations[]> {
     return this.prisma.sprayJob.findMany({
-      where: status ? { status } : undefined,
+      where: { ...notDeleted, ...(status ? { status } : {}) },
       include: withRelations,
       // Newest scheduled first; id descending keeps ties deterministic.
       orderBy: [{ scheduledDate: "desc" }, { id: "desc" }],
@@ -25,7 +38,10 @@ export class JobsRepository {
   }
 
   findById(id: number): Promise<JobWithRelations | null> {
-    return this.prisma.sprayJob.findUnique({ where: { id }, include: withRelations });
+    return this.prisma.sprayJob.findFirst({
+      where: { id, ...notDeleted },
+      include: withRelations,
+    });
   }
 
   create(data: CreateJobData): Promise<JobWithRelations> {
@@ -34,21 +50,35 @@ export class JobsRepository {
 
   /** Rejects with Prisma error P2025 when the row no longer exists. */
   update(id: number, data: UpdateJobData): Promise<JobWithRelations> {
-    return this.prisma.sprayJob.update({ where: { id }, data, include: withRelations });
+    return this.prisma.sprayJob.update({
+      where: { id, ...notDeleted },
+      data,
+      include: withRelations,
+    });
   }
 
-  /** Rejects with Prisma error P2025 when the row no longer exists. */
+  /**
+   * Soft delete: stamps `deletedAt`, the row stays in the database. Rejects with Prisma error
+   * P2025 when the row does not exist or is already deleted.
+   */
   async delete(id: number): Promise<void> {
-    await this.prisma.sprayJob.delete({ where: { id } });
+    await this.prisma.sprayJob.update({
+      where: { id, ...notDeleted },
+      data: { deletedAt: new Date() },
+    });
   }
 
   /**
    * Writes status (and wind, if given) in one statement, only while the row is still in
    * `from`. Rejects with Prisma error P2025 when no row matches (deleted or already moved).
    */
-  updateStatus(id: number, from: JobStatus, data: AdvanceJobData): Promise<JobWithRelations> {
+  updateStatus(
+    id: number,
+    from: JobStatus,
+    data: AdvanceJobData,
+  ): Promise<JobWithRelations> {
     return this.prisma.sprayJob.update({
-      where: { id, status: from },
+      where: { id, status: from, ...notDeleted },
       data,
       include: withRelations,
     });
