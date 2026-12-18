@@ -55,7 +55,7 @@ describe("application/json body parser (integration)", () => {
   const remove = (id: number, payload?: string, headers: Headers = JSON_CT) =>
     app.inject({ method: "DELETE", url: `/api/jobs/${id}`, headers, payload });
   const row = (id: number) => app.prisma.sprayJob.findUniqueOrThrow({ where: { id } });
-  const fieldsOf = (res: { json: () => any }) =>
+  const fieldsOf = (res: Awaited<ReturnType<typeof app.inject>>) =>
     [...new Set((res.json().error.details as { field: string }[]).map((d) => d.field))].sort();
 
   // "No body" variants: every one must behave exactly like a request without a body.
@@ -233,8 +233,8 @@ describe("application/json body parser (integration)", () => {
       }
       expect(await countAll(app.prisma)).toBe(1);
       expect(await row(job.id)).toEqual(job);
-      expect(({} as any).x).toBeUndefined();
-      expect((Object.prototype as any).x).toBeUndefined();
+      expect(({} as Record<string, unknown>).x).toBeUndefined();
+      expect((Object.prototype as Record<string, unknown>).x).toBeUndefined();
     });
   });
 

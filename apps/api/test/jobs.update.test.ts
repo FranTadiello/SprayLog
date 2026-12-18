@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { buildTestApp, createJob, resetDatabase, seedReferenceData } from "./helpers/index.js";
 
 type Payload = Record<string, unknown>;
-type Res = { json: () => any };
+type Res = Awaited<ReturnType<FastifyInstance["inject"]>>;
 
 const EXPECTED_KEYS = [
   "alert",

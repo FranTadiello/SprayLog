@@ -1,11 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { JobsRepository } from "../../src/modules/jobs/jobs.repository.js";
 
+/** The slice of Prisma call arguments these tests inspect. */
+type CallArgs = { where?: unknown; orderBy?: unknown; include?: unknown; data?: Record<string, unknown> };
+
 /** Fake prisma that records every sprayJob call (model, method, args). */
 function fakePrisma() {
-  const calls: { method: string; args: any }[] = [];
+  const calls: { method: string; args: CallArgs }[] = [];
   const record = (method: string) =>
-    vi.fn(async (args: any) => {
+    vi.fn(async (args: CallArgs) => {
       calls.push({ method, args });
       return method === "findMany" ? [] : {};
     });
@@ -84,7 +87,7 @@ describe("JobsRepository applies the soft-delete filter", () => {
     expect(sprayJob.deleteMany).not.toHaveBeenCalled();
     const args = sprayJob.update.mock.calls[0]![0];
     expect(args.where).toEqual({ id: 5, deletedAt: null });
-    expect(args.data.deletedAt).toBeInstanceOf(Date);
+    expect(args.data?.deletedAt).toBeInstanceOf(Date);
   });
 
   it("create writes no deletedAt (new rows are active)", async () => {
