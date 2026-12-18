@@ -6,7 +6,7 @@ import {
   WindRequiredError,
   WindTooHighError,
 } from "../errors";
-import { assertCanAdvance, canAdvance, nextStatus } from "../status";
+import { assertCanAdvance, canAdvance, nextStatus, resolveEffectiveWind } from "../status";
 
 describe("nextStatus", () => {
   it("PLANNED -> IN_PROGRESS", () => expect(nextStatus("PLANNED")).toBe("IN_PROGRESS"));
@@ -126,4 +126,14 @@ describe("domain errors", () => {
     expect(e).toMatchObject({ windMph: 15 });
     expect(e.message).toContain("15");
   });
+});
+
+describe("resolveEffectiveWind", () => {
+  it("body wins over stored", () => expect(resolveEffectiveWind(12, 8)).toBe(8));
+  it("uses stored when body is undefined", () => expect(resolveEffectiveWind(12, undefined)).toBe(12));
+  it("null stored and no body -> undefined", () => expect(resolveEffectiveWind(null, undefined)).toBeUndefined());
+  it("undefined stored and no body -> undefined", () => expect(resolveEffectiveWind(undefined, undefined)).toBeUndefined());
+  it("body 0 wins over stored 12 (zero is a value)", () => expect(resolveEffectiveWind(12, 0)).toBe(0));
+  it("stored 0 is kept when no body", () => expect(resolveEffectiveWind(0, undefined)).toBe(0));
+  it("body used when nothing stored", () => expect(resolveEffectiveWind(null, 7)).toBe(7));
 });

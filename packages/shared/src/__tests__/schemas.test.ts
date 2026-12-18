@@ -1,9 +1,11 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import {
+  advanceJobSchema,
   createJobSchema,
   jobStatusSchema,
   listJobsQuerySchema,
   updateJobSchema,
+  type AdvanceJobInput,
   type UpdateJobInput,
 } from "../schemas";
 
@@ -300,6 +302,75 @@ describe("updateJobSchema", () => {
   it("has no status in the inferred type", () => {
     expectTypeOf<UpdateJobInput>().not.toHaveProperty("status");
     expectTypeOf<UpdateJobInput>().toHaveProperty("windMph");
+  });
+});
+
+describe("advanceJobSchema", () => {
+  const STATUS_MSG = "Status cannot be set here; the next step is chosen by the server.";
+
+  it("accepts an empty body (a missing body is parsed as {} by the controller)", () => {
+    const r = advanceJobSchema.safeParse({});
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data).toEqual({});
+    // Controller contract: advanceJobSchema.parse(req.body ?? {})
+    const body: unknown = undefined;
+    expect(advanceJobSchema.parse(body ?? {})).toEqual({});
+  });
+
+  it.each([0, 9.99, 14.99, 15, 100])("accepts windMph %s (blocking >= 15 is assertCanAdvance's job)", (w) => {
+    const r = advanceJobSchema.safeParse({ windMph: w });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data).toEqual({ windMph: w });
+  });
+
+  it("rejects negative wind with the exact message", () => {
+    const r = advanceJobSchema.safeParse({ windMph: -0.01 });
+    expect(r.success).toBe(false);
+    expect(firstMessage(r)).toBe("Wind speed cannot be negative.");
+  });
+
+  it.each(["10", true, [], {}])("rejects non-number windMph %j", (w) => {
+    const r = advanceJobSchema.safeParse({ windMph: w });
+    expect(r.success).toBe(false);
+    expect(firstMessage(r)).toBe("Wind speed must be a number.");
+  });
+
+  it("rejects windMph: null (clearing wind is PATCH's job)", () => {
+    const r = advanceJobSchema.safeParse({ windMph: null });
+    expect(r.success).toBe(false);
+    expect(firstMessage(r)).toBe("Wind speed must be a number.");
+  });
+
+  it("treats windMph: undefined like absent", () => {
+    expect(advanceJobSchema.safeParse({ windMph: undefined }).success).toBe(true);
+  });
+
+  it.each(["IN_PROGRESS", "COMPLETED", "nope"])("rejects status %s on path ['status']", (status) => {
+    const r = advanceJobSchema.safeParse({ status });
+    expect(r.success).toBe(false);
+    expect(firstMessage(r)).toBe(STATUS_MSG);
+    if (!r.success) expect(r.error.issues[0]?.path).toEqual(["status"]);
+  });
+
+  it("rejects status even alongside a valid windMph", () => {
+    const r = advanceJobSchema.safeParse({ windMph: 12, status: "COMPLETED" });
+    expect(r.success).toBe(false);
+    expect(firstMessage(r)).toBe(STATUS_MSG);
+  });
+
+  it("strips unknown keys silently", () => {
+    const r = advanceJobSchema.safeParse({ windMph: 5, junk: 1 });
+    expect(r.success).toBe(true);
+    if (r.success) expect(r.data).toEqual({ windMph: 5 });
+  });
+
+  it.each([null, [], "text", 42])("rejects non-object body %j", (body) => {
+    expect(advanceJobSchema.safeParse(body).success).toBe(false);
+  });
+
+  it("has optional windMph and no status in the inferred type", () => {
+    expectTypeOf<AdvanceJobInput>().toEqualTypeOf<{ windMph?: number | undefined }>();
+    expectTypeOf<AdvanceJobInput>().not.toHaveProperty("status");
   });
 });
 
