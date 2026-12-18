@@ -34,3 +34,15 @@ export function assertCanAdvance(
   }
 }
 
+
+/**
+ * Wind to use when advancing a job: the wind sent in the request body when
+ * defined (0 is a value, not "missing"), otherwise the stored wind
+ * (null -> undefined).
+ */
+export function resolveEffectiveWind(
+  storedWindMph: number | null | undefined,
+  bodyWindMph: number | undefined,
+): number | undefined {
+  return bodyWindMph ?? storedWindMph ?? undefined;
+}

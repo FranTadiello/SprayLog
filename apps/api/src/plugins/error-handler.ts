@@ -12,6 +12,7 @@ const DOMAIN_STATUS: Record<DomainErrorCode, number> = {
   INVALID_STATUS_TRANSITION: 409,
   WIND_REQUIRED: 422,
   WIND_TOO_HIGH: 422,
+  JOB_NOT_EDITABLE: 409,
 };
 
 function body(code: string, message: string, details?: ErrorDetail[]): ErrorBody {

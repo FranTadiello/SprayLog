@@ -67,8 +67,16 @@ export const createJobSchema = z.object({
   windMph: windMph.nullish(),
 });
 
-/** Partial update; status changes are validated separately by assertCanAdvance. */
-export const updateJobSchema = z
+/**
+ * Partial update (PATCH). Status is NOT editable here: it only moves through the
+ * advance endpoint (assertCanAdvance), so a body carrying `status` is rejected
+ * with an issue on path ["status"]. Other unknown keys are stripped, like in
+ * createJobSchema.
+ *
+ * At least one field must have a value other than `undefined` (`windMph: null`
+ * counts: it clears the wind). The "at least one field" issue has an empty path.
+ */
+const updateJobFields = z
   .object({
     fieldName,
     crop,
@@ -79,10 +87,57 @@ export const updateJobSchema = z
     areaAcres,
     scheduledDate,
     windMph: windMph.nullable(),
-    status: jobStatusSchema,
   })
   .partial()
-  .refine((v) => Object.keys(v).length > 0, "At least one field must be provided.");
+  .refine(
+    (v) => Object.values(v).some((x) => x !== undefined),
+    "At least one field must be provided.",
+  );
+
+export const updateJobSchema = z
+  .unknown()
+  .superRefine((v, ctx) => {
+    if (typeof v === "object" && v !== null && (v as { status?: unknown }).status !== undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["status"],
+        message: "Status cannot be changed here; use the advance endpoint.",
+      });
+    }
+  })
+  .pipe(updateJobFields);
+
+/**
+ * Body of POST /api/jobs/:id/advance. The whole body is optional: the API
+ * controller calls `advanceJobSchema.parse(req.body ?? {})`, so a missing body
+ * is equivalent to `{}`. (The schema itself does not accept `undefined`, like
+ * the other schemas.)
+ *
+ * - `windMph` (optional, >= 0): wind read by the operator right now. The
+ *   effective wind is chosen by `resolveEffectiveWind`; the 15 mph blocking
+ *   rule is NOT checked here, assertCanAdvance does that.
+ * - `windMph: null` is REJECTED ("Wind speed must be a number."): null means
+ *   "clear the wind", which makes no sense when advancing; use PATCH for that.
+ * - `status` is REJECTED on path ["status"]: the client never chooses the
+ *   target status, the server does.
+ * - Other unknown keys are stripped silently, like in createJobSchema.
+ */
+const advanceJobFields = z.object({
+  windMph: windMph.optional(),
+});
+
+export const advanceJobSchema = z
+  .unknown()
+  .superRefine((v, ctx) => {
+    if (typeof v === "object" && v !== null && (v as { status?: unknown }).status !== undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["status"],
+        message: "Status cannot be set here; the next step is chosen by the server.",
+      });
+    }
+  })
+  .pipe(advanceJobFields);
 
 export const listJobsQuerySchema = z.object({
   status: jobStatusSchema.optional(),
@@ -90,4 +145,5 @@ export const listJobsQuerySchema = z.object({
 
 export type CreateJobInput = z.infer<typeof createJobSchema>;
 export type UpdateJobInput = z.infer<typeof updateJobSchema>;
+export type AdvanceJobInput = z.infer<typeof advanceJobSchema>;
 export type ListJobsQuery = z.infer<typeof listJobsQuerySchema>;
