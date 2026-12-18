@@ -1,0 +1,133 @@
+/* Design tokens, mirrored from the Figma variables. Default theme on :root,
+   high-contrast theme on [data-theme="contrast"]. */
+:root {
+  --font-family: "Lato", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Typography */
+  --type-size-body: 17px;
+  --type-line-body: 24px;
+  --type-weight-body: 400;
+  --type-size-label: 18px;
+  --type-line-label: 24px;
+  --type-weight-label: 700;
+  --type-size-title: 20px;
+  --type-line-title: 28px;
+  --type-weight-title: 700;
+  --type-size-caption: 15px;
+  --type-line-caption: 20px;
+  --type-weight-caption: 400;
+  --type-size-number: 40px;
+  --type-line-number: 44px;
+  --type-weight-number: 700;
+  --type-letter-spacing: 0.5px;
+
+  /* Colors */
+  --color-bg-header: #0f6534;
+  --color-bg-page: #f3f5f6;
+  --color-bg-surface: #ffffff;
+  --color-bg-muted: #e4e7e9;
+  --color-brand: #8bc640;
+  --color-brand-border: #79ae35;
+  --color-brand-pressed: #79ae35;
+  --color-text-primary: #0d1a13;
+  --color-text-muted: #3e4c54;
+  --color-text-disabled: #53646e;
+  --color-text-inverse: #ffffff;
+  --color-text-on-brand: #0d1a13;
+  --color-border-default: #53646e;
+  --color-border-muted: #cbd2d6;
+  --color-border-accent: #8bc640;
+  --color-border-brand: #79ae35;
+  --color-border-inverse: #ffffff;
+  --color-border-focus: #0b5fa5;
+  --color-error-fg: #b42318;
+  --color-error-bg: #fdecea;
+  --color-warning-fg: #b25e00;
+  --color-warning-bg: #fff4d6;
+  --color-warning-text: #5c3300;
+  --color-success-fg: #1f6f2c;
+  --color-success-bg: #e3f1cc;
+  --color-success-text: #055a24;
+  --color-info-fg: #0b5fa5;
+  --color-info-bg: #e6f0f9;
+  --color-info-text: #0b5fa5;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+
+  /* Radius */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-pill: 28px;
+
+  /* Borders */
+  --border-hairline: 1px;
+  --border-default: 2px;
+  --border-strong: 3px;
+
+  /* Sizes */
+  --size-touch-min: 56px;
+  --size-header: 72px;
+
+  /* Breakpoints (mobile-first). Custom properties cannot be used inside @media,
+     so CSS Modules use the literal values: @media (min-width: 640px) / (min-width: 1024px).
+     JS uses src/styles/breakpoints.ts. Keep the three in sync. */
+  --bp-tablet: 640px;
+  --bp-desktop: 1024px;
+
+  /* Page layout: the column is fluid up to --size-column; the gutter scales with the viewport. */
+  --space-page: 16px;
+  --size-column: 1440px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --space-page: 24px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --space-page: 32px;
+  }
+}
+
+:root[data-theme="contrast"] {
+  --color-bg-header: #0d1a13;
+  --color-bg-page: #ffffff;
+  --color-bg-surface: #ffffff;
+  --color-bg-muted: #ffffff;
+  --color-brand-border: #14261c;
+  --color-border-brand: #14261c;
+  --color-text-primary: #000000;
+  --color-text-muted: #0d1a13;
+  --color-border-default: #0d1a13;
+  --color-border-muted: #53646e;
+  --color-info-fg: #08365f;
+  --color-info-bg: #ffffff;
+  --color-info-text: #08365f;
+  --color-warning-fg: #7a4100;
+  --color-warning-bg: #ffffff;
+  --color-success-fg: #055a24;
+  --color-success-bg: #ffffff;
+
+  --type-size-body: 19px;
+  --type-line-body: 26px;
+  --type-weight-body: 600;
+  --type-size-caption: 17px;
+  --type-line-caption: 22px;
+  --type-weight-caption: 600;
+  --type-size-title: 22px;
+  --type-line-title: 30px;
+  --type-weight-title: 800;
+  --type-size-label: 20px;
+  --type-line-label: 26px;
+  --type-weight-label: 800;
+
+  --border-hairline: 2px;
+  --border-default: 3px;
+}

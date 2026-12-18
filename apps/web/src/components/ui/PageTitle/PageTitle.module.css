@@ -1,0 +1,10 @@
+.title {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  font-size: var(--type-size-title);
+  line-height: var(--type-line-title);
+  font-weight: var(--type-weight-title);
+  letter-spacing: var(--type-letter-spacing);
+  color: var(--color-text-primary);
+}

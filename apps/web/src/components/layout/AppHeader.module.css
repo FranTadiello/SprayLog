@@ -1,0 +1,51 @@
+.header {
+  background: var(--color-bg-header);
+  border-bottom: 2px solid var(--color-border-accent);
+  color: var(--color-text-inverse);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--size-header);
+  composes: container from "../../styles/container.module.css";
+  padding-block: var(--space-xs);
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-touch-min);
+  height: var(--size-touch-min);
+  background: transparent;
+  color: var(--color-text-inverse);
+  border: var(--border-hairline) solid var(--color-border-inverse);
+  border-radius: var(--radius-md);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mark {
+  width: 20px;
+  height: 28px;
+  object-fit: cover;
+}
+
+.wordmark {
+  font-size: var(--type-size-label);
+  line-height: var(--type-line-label);
+  font-weight: var(--type-weight-label);
+  letter-spacing: var(--type-letter-spacing);
+}

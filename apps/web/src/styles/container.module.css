@@ -1,0 +1,15 @@
+/*
+ * The one shared page container: fluid, capped at --size-column (1440px), centered,
+ * with the responsive page gutter. Compose it (`composes: container from ...`) in
+ * anything whose CONTENT must align with the page body: AppShell <main>, the header
+ * content and, later, the bottom action bar content.
+ *
+ * Bars (header, bottom action bar) keep their BACKGROUND full-bleed on the outer
+ * element and put this container on an inner element.
+ */
+.container {
+  width: 100%;
+  max-width: var(--size-column);
+  margin-inline: auto;
+  padding-inline: var(--space-page);
+}
