@@ -1,6 +1,6 @@
 import type { JobStatus } from "@spraylog/shared";
 import type { Crop, DroneModel, PrismaClient } from "../../generated/prisma/client.js";
-import type { CreateJobData, JobWithRelations } from "./jobs.types.js";
+import type { CreateJobData, JobWithRelations, UpdateJobData } from "./jobs.types.js";
 
 const withRelations = { crop: true, droneModel: true } as const;
 
@@ -30,5 +30,10 @@ export class JobsRepository {
 
   create(data: CreateJobData): Promise<JobWithRelations> {
     return this.prisma.sprayJob.create({ data, include: withRelations });
+  }
+
+  /** Rejects with Prisma error P2025 when the row no longer exists. */
+  update(id: number, data: UpdateJobData): Promise<JobWithRelations> {
+    return this.prisma.sprayJob.update({ where: { id }, data, include: withRelations });
   }
 }

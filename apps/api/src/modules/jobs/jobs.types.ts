@@ -19,6 +19,9 @@ export interface CreateJobData {
   windMph: number | null;
 }
 
+/** Persistence input for a partial update: only the provided fields are written. */
+export type UpdateJobData = Partial<CreateJobData>;
+
 /** Contract shared by every job endpoint. Totals are derived at read time. */
 export interface JobDto {
   id: number;

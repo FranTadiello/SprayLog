@@ -1,8 +1,9 @@
-import type { CreateJobInput, ListJobsQuery } from "@spraylog/shared";
+import { assertCanEdit, type CreateJobInput, type ListJobsQuery, type UpdateJobInput } from "@spraylog/shared";
 import { NotFoundError, ValidationError } from "../../errors/app-error.js";
+import { Prisma } from "../../generated/prisma/client.js";
 import { toJobDto } from "./jobs.mapper.js";
 import type { JobsRepository } from "./jobs.repository.js";
-import type { JobDto } from "./jobs.types.js";
+import type { JobDto, UpdateJobData } from "./jobs.types.js";
 
 export class JobsService {
   constructor(private readonly repository: JobsRepository) {}
@@ -15,7 +16,7 @@ export class JobsService {
   async getById(id: number): Promise<JobDto> {
     const row = await this.repository.findById(id);
     if (!row) {
-      throw new NotFoundError(`Job ${id} not found.`);
+      throw notFound(id);
     }
     return toJobDto(row);
   }
@@ -49,4 +50,58 @@ export class JobsService {
     });
     return toJobDto(row);
   }
+
+  /**
+   * Order of checks (the controller has already validated the id, then the body):
+   * job lookup (404) -> assertCanEdit (409 for COMPLETED) -> reference lookups (422)
+   * -> update. Only the provided fields are written; status is never touched.
+   */
+  async update(id: number, input: UpdateJobInput): Promise<JobDto> {
+    const current = await this.repository.findById(id);
+    if (!current) {
+      throw notFound(id);
+    }
+    assertCanEdit(current);
+
+    const { crop: cropName, droneModel: droneModelCode, scheduledDate, ...fields } = input;
+    const [crop, droneModel] = await Promise.all([
+      cropName === undefined ? undefined : this.repository.findCropByName(cropName),
+      droneModelCode === undefined
+        ? undefined
+        : this.repository.findDroneModelByCode(droneModelCode),
+    ]);
+
+    const details = [
+      ...(crop === null ? [{ field: "crop", message: `Unknown crop "${cropName}".` }] : []),
+      ...(droneModel === null
+        ? [{ field: "droneModel", message: `Unknown drone model "${droneModelCode}".` }]
+        : []),
+    ];
+    if (details.length > 0) {
+      throw new ValidationError("Validation failed.", details);
+    }
+
+    const data: UpdateJobData = {
+      ...fields,
+      ...(crop && { cropId: crop.id }),
+      ...(droneModel && { droneModelId: droneModel.id }),
+      ...(scheduledDate !== undefined && {
+        scheduledDate: new Date(`${scheduledDate}T00:00:00.000Z`),
+      }),
+    };
+
+    try {
+      return toJobDto(await this.repository.update(id, data));
+    } catch (error) {
+      // The row was deleted between the lookup and the update.
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+        throw notFound(id);
+      }
+      throw error;
+    }
+  }
+}
+
+function notFound(id: number): NotFoundError {
+  return new NotFoundError(`Job ${id} not found.`);
 }
