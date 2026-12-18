@@ -15,7 +15,13 @@
     "db:migrate": "npm run db:migrate -w @spraylog/api",
     "db:seed": "npm run db:seed -w @spraylog/api",
     "db:reset": "npm run db:reset -w @spraylog/api",
+    "dev:api": "npm run dev -w @spraylog/api",
+    "dev:web": "npm run dev -w @spraylog/web",
+    "dev": "concurrently -k -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
   }
 }

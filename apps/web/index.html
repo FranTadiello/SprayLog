@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f6534" />
+    <title>SprayLog</title>
+    <link rel="icon" type="image/png" href="/brand-mark.png" />
+    <script>
+      // Apply the saved theme before first paint to avoid a flash.
+      (function () {
+        try {
+          var stored = localStorage.getItem("spraylog:theme");
+          var contrast =
+            stored === "contrast" ||
+            (stored === null && window.matchMedia("(prefers-contrast: more)").matches);
+          if (contrast) document.documentElement.dataset.theme = "contrast";
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
