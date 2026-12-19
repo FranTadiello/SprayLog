@@ -1,0 +1,22 @@
+/* Fixed above everything; clicks pass through the empty part. Below 1024px it clears the fixed action bar. */
+.region {
+  position: fixed;
+  inset: auto 0 calc(var(--size-bottom-bar) + env(safe-area-inset-bottom) + var(--space-lg)) 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  padding-inline: var(--space-page);
+  pointer-events: none;
+}
+
+.slot {
+  width: 100%;
+  max-width: 480px;
+  pointer-events: auto;
+}
+
+@media (min-width: 1024px) {
+  .region {
+    bottom: calc(var(--space-xl) + env(safe-area-inset-bottom));
+  }
+}

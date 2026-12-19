@@ -25,7 +25,7 @@ describe("routing and pages", () => {
     await waitFor(() => expect(document.title).toBe(title));
   });
 
-  it.each(["/jobs/new", "/jobs/42", "/jobs/42/edit"])("%s placeholder says coming soon", (path) => {
+  it.each(["/jobs/42", "/jobs/42/edit"])("%s placeholder says coming soon", (path) => {
     renderApp(routes, path);
     expect(screen.getByText("Coming soon")).toBeInTheDocument();
   });

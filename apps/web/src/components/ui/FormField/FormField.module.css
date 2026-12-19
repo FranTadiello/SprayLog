@@ -1,0 +1,152 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--type-size-label);
+  line-height: var(--type-line-label);
+  font-weight: var(--type-weight-label);
+  letter-spacing: var(--type-letter-spacing);
+  color: var(--color-text-primary);
+}
+
+.labelDisabled {
+  color: var(--color-text-disabled);
+}
+
+.control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  height: var(--size-touch-min);
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--color-bg-surface);
+  border: var(--border-default) solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  color: var(--color-border-default);
+}
+
+.invalid {
+  border: var(--border-strong) solid var(--color-error-fg);
+}
+
+.readOnly {
+  background: var(--color-bg-muted);
+  border: var(--border-default) dashed var(--color-border-muted);
+}
+
+.disabled {
+  background: var(--color-bg-muted);
+  border: var(--border-default) dashed var(--color-border-muted);
+  color: var(--color-text-disabled);
+}
+
+/* Focus: the Figma blue 3px border plus the app-wide ring, so it also reads in the contrast theme. */
+.control:focus-within {
+  border: var(--border-strong) solid var(--color-border-focus);
+  outline: 3px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--color-text-primary);
+  font-size: var(--type-size-body);
+  line-height: var(--type-line-body);
+  font-weight: var(--type-weight-body);
+  letter-spacing: var(--type-letter-spacing);
+  appearance: none;
+  outline: none;
+  text-overflow: ellipsis;
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+.input:disabled {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+/* Empty required selects and dates show the placeholder color (the browser marks them :invalid). */
+.select:required:invalid,
+.date:required:invalid {
+  color: var(--color-text-muted);
+}
+
+.select {
+  /* The chevron sits in the padding area on the right; the select covers the whole box. */
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  padding: 0 calc(var(--space-lg) + 24px + var(--space-md)) 0 var(--space-lg);
+  cursor: pointer;
+}
+
+.date {
+  /* The native indicator is stretched over the box (so a tap anywhere opens the picker) and hidden. */
+  position: relative;
+}
+
+.date::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.trailing {
+  flex: none;
+  pointer-events: none;
+}
+
+/* Selects are absolutely positioned inside the box, so the icon is pinned to the right. */
+.select + .trailing {
+  position: absolute;
+  top: 50%;
+  right: var(--space-lg);
+  margin-top: -12px;
+}
+
+.hint {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-caption);
+  color: var(--color-text-muted);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-caption);
+  font-weight: var(--type-weight-label);
+  letter-spacing: var(--type-letter-spacing);
+  color: var(--color-error-text);
+}
+
+.errorIcon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-block: -2px;
+  color: var(--color-error-fg);
+}
