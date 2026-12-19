@@ -9,7 +9,7 @@ describe("JobListLoading", () => {
     const { container } = render(<JobListLoading />);
     expect(screen.getAllByRole("status")).toHaveLength(1);
     expect(screen.getByRole("status")).toHaveTextContent("Loading jobs…");
-    expect(container.querySelectorAll('[aria-hidden="true"]')).toHaveLength(4);
+    expect(container.querySelectorAll('[aria-hidden="true"] > [aria-hidden="true"]')).toHaveLength(4);
     expect(container.firstElementChild).toHaveAttribute("aria-busy", "true");
   });
 });

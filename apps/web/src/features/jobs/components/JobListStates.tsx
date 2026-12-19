@@ -1,5 +1,4 @@
-import { Button, EmptyState, JobCardSkeleton } from "@/components/ui";
-import a11y from "@/styles/a11y.module.css";
+import { Button, EmptyState, JobCardSkeleton, LoadingRegion } from "@/components/ui";
 import { apiErrorDetail } from "../utils";
 import listStyles from "./JobList.module.css";
 
@@ -8,16 +7,11 @@ const SKELETON_COUNT = 4;
 /** Four skeleton cards; "Loading jobs…" is announced once through a status region. */
 export function JobListLoading() {
   return (
-    <div aria-busy="true">
-      <p role="status" className={a11y.visuallyHidden}>
-        Loading jobs…
-      </p>
-      <div className={listStyles.list}>
-        {Array.from({ length: SKELETON_COUNT }, (_, index) => (
-          <JobCardSkeleton key={index} />
-        ))}
-      </div>
-    </div>
+    <LoadingRegion label="Loading jobs…" bodyClassName={listStyles.list}>
+      {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+        <JobCardSkeleton key={index} />
+      ))}
+    </LoadingRegion>
   );
 }
 

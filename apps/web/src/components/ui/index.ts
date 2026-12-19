@@ -8,6 +8,7 @@ export { FilterSelect, type FilterSelectProps, type FilterSelectOption } from ".
 export { ClearFilters } from "./ClearFilters";
 export { EmptyState, type EmptyStateProps, type EmptyStateKind } from "./EmptyState";
 export { JobCardSkeleton } from "./JobCardSkeleton";
+export { LoadingRegion, type LoadingRegionProps } from "./LoadingRegion";
 export { BottomActionBar } from "./BottomActionBar";
 export { ConfirmModal, type ConfirmModalProps } from "./ConfirmModal";
 export {
