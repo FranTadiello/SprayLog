@@ -1,0 +1,1 @@
+export { JobCardSkeleton } from "./JobCardSkeleton";

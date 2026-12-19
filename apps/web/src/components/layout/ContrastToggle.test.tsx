@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { THEME_STORAGE_KEY } from "@/hooks";
@@ -14,11 +14,11 @@ describe("ContrastToggle", () => {
 
     await user.click(toggle);
     expect(toggle).toHaveAttribute("aria-checked", "true");
-    expect(document.documentElement.dataset.theme).toBe("contrast");
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe("contrast"));
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("contrast");
 
     await user.click(toggle);
-    expect(document.documentElement.dataset.theme).toBeUndefined();
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBeUndefined());
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("normal");
   });
 
@@ -28,9 +28,9 @@ describe("ContrastToggle", () => {
     await user.tab();
     expect(screen.getByRole("switch")).toHaveFocus();
     await user.keyboard(" ");
-    expect(document.documentElement.dataset.theme).toBe("contrast");
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBe("contrast"));
     await user.keyboard("{Enter}");
-    expect(document.documentElement.dataset.theme).toBeUndefined();
+    await waitFor(() => expect(document.documentElement.dataset.theme).toBeUndefined());
   });
 
   it("starts in contrast when stored", () => {

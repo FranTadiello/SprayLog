@@ -40,11 +40,6 @@ export interface CropDto {
   name: string;
 }
 
-export interface HealthDto {
-  status: string;
-  database: string;
-}
-
 export interface ApiErrorDetail {
   field: string;
   message: string;

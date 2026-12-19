@@ -5,7 +5,7 @@ import { renderApp } from "@/test/render";
 
 describe("App", () => {
   beforeEach(() => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ status: "ok", database: "up" }))));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify([]))));
   });
 
   it("renders the header, skip link and main landmark", async () => {
@@ -15,7 +15,7 @@ describe("App", () => {
     expect(screen.getByRole("main")).toHaveAttribute("id", "main");
     expect(screen.getByRole("switch", { name: "High contrast" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
-    expect(await screen.findByText("API: online")).toBeInTheDocument();
+    expect(await screen.findByText("No jobs yet")).toBeInTheDocument();
   });
 
   it("shows the Back button and a not-found page with a link home", () => {

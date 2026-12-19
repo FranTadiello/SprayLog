@@ -94,11 +94,13 @@ describe("request error mapping", () => {
     expect(fetchCall(fetchMock, 1).init.signal).toBeUndefined();
   });
 
-  it("maps an aborted request to NETWORK_ERROR (documented behavior: aborts are not distinguished)", async () => {
+  it("rethrows an aborted request as the original AbortError (not a NETWORK_ERROR)", async () => {
     stubFetch(() => {
       throw new DOMException("Aborted", "AbortError");
     });
-    await expect(request("/jobs")).rejects.toMatchObject({ code: "NETWORK_ERROR" });
+    const err = await request("/jobs").catch((e: unknown) => e);
+    expect(err).not.toBeInstanceOf(ApiError);
+    expect(err).toMatchObject({ name: "AbortError" });
   });
 
   it("ignores empty and undefined query values and encodes the rest", async () => {
