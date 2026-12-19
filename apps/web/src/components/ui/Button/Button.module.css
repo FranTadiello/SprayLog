@@ -40,16 +40,6 @@
   background: var(--color-bg-muted);
 }
 
-.danger {
-  background: var(--color-bg-surface);
-  border-color: var(--color-error-fg);
-  color: var(--color-error-fg);
-}
-
-.danger:active {
-  background: var(--color-error-bg);
-}
-
 /* Figma "Delete job": solid red with white text, only for confirming a destructive action. */
 .destructive {
   background: var(--color-error-fg);

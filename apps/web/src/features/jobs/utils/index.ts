@@ -9,3 +9,4 @@ export * from "./jobForm";
 export * from "./saveErrors";
 export * from "./jobUpdate";
 export * from "./advance";
+export * from "./delete";

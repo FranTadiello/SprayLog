@@ -47,4 +47,15 @@ describe.each([
     if (theme) await waitFor(() => expect(document.documentElement.dataset.theme).toBe("contrast"));
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it("has no violations with the delete modal open", async () => {
+    if (theme) window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    mockViewportWidth(360);
+    stubApi({ getJob: () => jsonResponse(makeJob({ id: 5, status: "COMPLETED", windMph: 8 })) });
+    const { container } = renderApp(routes, "/jobs/5");
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Delete job" }));
+    expect(await screen.findByRole("dialog", { name: /^Delete .+\?$/ })).toBeInTheDocument();
+    if (theme) await waitFor(() => expect(document.documentElement.dataset.theme).toBe("contrast"));
+    expect(await axe(container)).toHaveNoViolations();
+  });
 });

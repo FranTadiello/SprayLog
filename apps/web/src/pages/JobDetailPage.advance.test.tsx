@@ -68,7 +68,6 @@ describe("advancing a job", () => {
     expect(currentStep()).toBeNull(); // COMPLETED: every step is done
     expect(screen.queryByRole("button", { name: "Mark as Completed" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
-    expect(document.documentElement.dataset.bottomBar).toBeUndefined();
   });
 
   it("IN_PROGRESS without wind: asks for it, blocks 15 and above, and sends { windMph }", async () => {
@@ -121,7 +120,6 @@ describe("advancing a job", () => {
     await openJob(job({ status: "COMPLETED", windMph: 8, canComplete: true }));
     expect(screen.queryByRole("button", { name: /Start job|Mark as Completed/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
-    expect(document.documentElement.dataset.bottomBar).toBeUndefined();
   });
 
   it("Cancel and Escape close the modal without a request and give focus back to the button", async () => {
@@ -206,14 +204,18 @@ describe("advancing a job", () => {
 });
 
 describe("where the actions are", () => {
-  it("below 1024px they are in the stacked bottom bar, never in the title row", async () => {
+  it("below 1024px advance and Edit are in the bottom bar (Edit first), not in the title row", async () => {
     mockViewportWidth(768);
     await openJob(job());
     const titleRow = screen.getByRole("heading", { level: 1 }).parentElement as HTMLElement;
-    expect(within(titleRow).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(titleRow).queryByRole("button", { name: "Start job" })).not.toBeInTheDocument();
+    expect(within(titleRow).queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Start job" })).toHaveLength(1);
     expect(screen.getAllByRole("link", { name: "Edit" })).toHaveLength(1);
-    expect(document.documentElement.dataset.bottomBar).toBe("stacked");
+    const edit = screen.getByRole("link", { name: "Edit" });
+    const start = screen.getByRole("button", { name: "Start job" });
+    expect(edit.parentElement).toBe(start.parentElement);
+    expect(edit.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("from 1024px they are one block in the title row (and there is no bottom bar)", async () => {
@@ -224,13 +226,5 @@ describe("where the actions are", () => {
     expect(within(titleRow).getByRole("link", { name: "Edit" })).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Start job" })).toHaveLength(1);
     expect(screen.getAllByRole("link", { name: "Edit" })).toHaveLength(1);
-    expect(document.documentElement.dataset.bottomBar).toBeUndefined();
-  });
-
-  it("from 1024px a COMPLETED job's title row holds only the title", async () => {
-    mockViewportWidth(1280);
-    await openJob(job({ status: "COMPLETED", windMph: 8, canComplete: true }));
-    const titleRow = screen.getByRole("heading", { level: 1 }).parentElement as HTMLElement;
-    expect(titleRow.children).toHaveLength(1);
   });
 });

@@ -8,3 +8,24 @@
   letter-spacing: var(--type-letter-spacing);
   color: var(--color-text-primary);
 }
+
+/* Title and trailing action on one row; the row is as tall as the 56px touch target of the action. */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.row > .title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.action {
+  display: flex;
+  flex: none;
+  align-items: center;
+}

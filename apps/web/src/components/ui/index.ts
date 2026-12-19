@@ -1,5 +1,6 @@
 export { Icon, type IconName, type IconProps } from "./Icon";
 export { PageTitle } from "./PageTitle/PageTitle";
+export { IconButton } from "./IconButton";
 export { Button, type ButtonProps, type ButtonLinkProps, type ButtonVariant } from "./Button";
 export { StatusBadge } from "./StatusBadge";
 export { SearchField, type SearchFieldProps } from "./SearchField";

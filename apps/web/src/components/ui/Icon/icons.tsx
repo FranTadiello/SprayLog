@@ -7,7 +7,7 @@ const common = {
   strokeLinejoin: "round",
 } as const;
 
-/** The 10 Figma icons (24x24 grid, 2.5px stroke, currentColor). */
+/** The 11 Figma icons (24x24 grid, 2.5px stroke, currentColor). */
 export const icons = {
   back: <path d="M15.5 5L8.5 12L15.5 19" {...common} strokeLinecap="butt" strokeLinejoin="miter" />,
   calendar: (
@@ -65,6 +65,7 @@ export const icons = {
       <path d="M15 15L21 21" {...common} />
     </>
   ),
+  trash: <path d="M4 7H20M9 7V4H15V7M6 7L7 20H17L18 7M10 11V16M14 11V16" {...common} />,
   warning: (
     <>
       <path d="M12 3L22 20H2L12 3Z" {...common} />

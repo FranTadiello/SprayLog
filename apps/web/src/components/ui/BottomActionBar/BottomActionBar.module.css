@@ -18,10 +18,12 @@
   flex: 1;
 }
 
-.stacked {
-  flex-direction: column;
+.split > :first-child {
+  flex: none;
+  width: 104px;
 }
 
-.stacked > * {
-  flex: none;
+.split > :only-child {
+  flex: 1;
+  width: auto;
 }

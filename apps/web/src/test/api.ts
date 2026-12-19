@@ -28,6 +28,8 @@ export interface ApiHandlers {
   updateJob: (id: number, body: Record<string, unknown>) => Reply;
   /** Receives the numeric id and the parsed JSON body of POST /api/jobs/:id/advance. */
   advanceJob: (id: number, body: Record<string, unknown>) => Reply;
+  /** Receives the numeric id of DELETE /api/jobs/:id; the default removes it from the default list answer. */
+  deleteJob: (id: number) => Reply;
 }
 
 export interface PostedJob {
@@ -54,12 +56,14 @@ export function deferred<T>() {
  */
 export function stubApi(overrides: Partial<ApiHandlers> = {}) {
   const created: JobDto[] = [];
+  const deletedIds = new Set<number>();
+  const visible = () => [...sampleJobs(), ...created].filter((candidate) => !deletedIds.has(candidate.id));
   const handlers: ApiHandlers = {
     crops: () => jsonResponse(CROPS_FIXTURE),
     droneModels: () => jsonResponse(DRONES_FIXTURE),
-    listJobs: () => jsonResponse([...sampleJobs(), ...created]),
+    listJobs: () => jsonResponse(visible()),
     getJob: (id) => {
-      const job = [...sampleJobs(), ...created].find((candidate) => candidate.id === id);
+      const job = visible().find((candidate) => candidate.id === id);
       return job ? jsonResponse(job) : errorResponse(404, { code: "NOT_FOUND", message: "Job not found" });
     },
     createJob: (body) => {
@@ -80,6 +84,13 @@ export function stubApi(overrides: Partial<ApiHandlers> = {}) {
       const windMph = typeof body.windMph === "number" ? body.windMph : job.windMph;
       return jsonResponse({ ...job, status, windMph, canComplete: canCompleteWithWind(windMph) });
     },
+    deleteJob: (id) => {
+      if (!visible().some((candidate) => candidate.id === id)) {
+        return errorResponse(404, { code: "NOT_FOUND", message: `Job ${id} not found.` });
+      }
+      deletedIds.add(id);
+      return new Response(null, { status: 204 });
+    },
     ...overrides,
   };
 
@@ -94,6 +105,8 @@ export function stubApi(overrides: Partial<ApiHandlers> = {}) {
     if (method === "POST" && path === "/api/jobs") {
       return handlers.createJob(JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>);
     }
+    const deleteById = method === "DELETE" ? /^\/api\/jobs\/(\d+)$/.exec(path ?? "") : null;
+    if (deleteById) return handlers.deleteJob(Number(deleteById[1]));
     const patchById = method === "PATCH" ? /^\/api\/jobs\/(\d+)$/.exec(path ?? "") : null;
     const advanceById = method === "POST" ? /^\/api\/jobs\/(\d+)\/advance$/.exec(path ?? "") : null;
     if (advanceById) {
@@ -144,6 +157,11 @@ export function stubApi(overrides: Partial<ApiHandlers> = {}) {
           init: init ?? {},
           body: JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>,
         })),
+    /** Ids of every DELETE /api/jobs/:id so far. */
+    deletes: (): number[] =>
+      fetchMock.mock.calls
+        .filter(([url, init]) => init?.method === "DELETE" && /^\/api\/jobs\/\d+$/.test(url.split("?")[0] ?? ""))
+        .map(([url]) => Number(/(\d+)$/.exec(url)?.[1])),
     count: (method: string, path: string) => calls(method, path).length,
   };
 }

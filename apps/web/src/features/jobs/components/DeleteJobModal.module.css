@@ -1,0 +1,21 @@
+/* Figma "Job summary": a subtle box with the field name and "product · date". */
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  background: var(--color-bg-page);
+  border: var(--border-hairline) solid var(--color-border-muted);
+  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
+}
+
+.name {
+  font-weight: var(--type-weight-label);
+}
+
+.meta {
+  color: var(--color-text-muted);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-caption);
+}
