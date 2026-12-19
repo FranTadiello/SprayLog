@@ -64,6 +64,7 @@ describe("design token contract", () => {
       "--color-bg-header-hover",
       "--color-bg-danger-solid-hover",
       "--color-bg-card-hover",
+      "--color-text-link-hover",
       "--color-border-hover",
       "--border-hover",
       "--border-hover-extra",
