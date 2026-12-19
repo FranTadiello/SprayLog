@@ -1,7 +1,8 @@
 import type { JobStatus } from "@spraylog/shared";
 import { useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
-import { DEFAULT_SORT, isJobStatus, isSortDirection, type SortDirection } from "../utils";
+import { isJobStatus } from "@/lib/statusLabels";
+import { DEFAULT_SORT, isSortDirection, type SortDirection } from "../utils";
 
 /**
  * The list filters live in the URL (`?status=IN_PROGRESS&q=north&sort=date-desc`), so they survive

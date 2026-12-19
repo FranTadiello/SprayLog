@@ -1,7 +1,7 @@
 import type { JobStatus } from "@spraylog/shared";
 import { Icon } from "@/components/ui";
 import a11y from "@/styles/a11y.module.css";
-import { STATUS_LABELS } from "../utils";
+import { STATUS_LABELS } from "@/lib/statusLabels";
 import styles from "./StatusStep.module.css";
 import { cx } from "@/lib/cx";
 

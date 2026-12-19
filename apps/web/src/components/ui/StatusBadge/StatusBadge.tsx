@@ -1,5 +1,5 @@
 import type { JobStatus } from "@spraylog/shared";
-import { STATUS_LABELS } from "@/features/jobs/utils/statusLabels";
+import { STATUS_LABELS } from "@/lib/statusLabels";
 import styles from "./StatusBadge.module.css";
 import { cx } from "@/lib/cx";
 

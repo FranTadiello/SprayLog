@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import type { JobDto } from "@/api";
 import { Icon, StatusBadge } from "@/components/ui";
 import { useListOrigin } from "@/hooks";
-import { formatScheduledDate, STATUS_LABELS } from "../utils";
+import { STATUS_LABELS } from "@/lib/statusLabels";
+import { formatScheduledDate } from "../utils";
 import { WindBadge } from "./WindBadge";
 import styles from "./JobCard.module.css";
 
