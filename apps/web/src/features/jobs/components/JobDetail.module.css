@@ -12,9 +12,39 @@
   }
 }
 
+/* The title, and (from 1024px) the action block at the top right on the same row. */
 .heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.heading > h1 {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.topActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.topActions > * {
+  min-width: 160px;
+}
+
+/* Second row of the stacked bottom bar (Edit, and later Delete side by side). */
+.barRow {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.barRow > * {
+  flex: 1;
 }
 
 .summary {
@@ -36,12 +66,6 @@
   letter-spacing: var(--type-letter-spacing);
 }
 
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-md);
-}
-
 @media (min-width: 640px) {
   .page {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -50,8 +74,7 @@
   }
 
   .heading,
-  .alert,
-  .actions {
+  .alert {
     grid-column: 1 / -1;
   }
 }

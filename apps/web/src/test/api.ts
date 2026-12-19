@@ -1,3 +1,4 @@
+import { canCompleteWithWind, nextStatus } from "@spraylog/shared";
 import type { JobDto } from "@/api";
 import { vi } from "vitest";
 import { jsonResponse } from "./http";
@@ -25,6 +26,8 @@ export interface ApiHandlers {
   createJob: (body: Record<string, unknown>) => Reply;
   /** Receives the numeric id and the parsed JSON body of PATCH /api/jobs/:id. */
   updateJob: (id: number, body: Record<string, unknown>) => Reply;
+  /** Receives the numeric id and the parsed JSON body of POST /api/jobs/:id/advance. */
+  advanceJob: (id: number, body: Record<string, unknown>) => Reply;
 }
 
 export interface PostedJob {
@@ -70,6 +73,13 @@ export function stubApi(overrides: Partial<ApiHandlers> = {}) {
         ? jsonResponse({ ...job, ...body })
         : errorResponse(404, { code: "NOT_FOUND", message: "Job not found" });
     },
+    advanceJob: (id, body) => {
+      const job = [...sampleJobs(), ...created].find((candidate) => candidate.id === id);
+      const status = job && nextStatus(job.status);
+      if (!job || !status) return errorResponse(404, { code: "NOT_FOUND", message: "Job not found" });
+      const windMph = typeof body.windMph === "number" ? body.windMph : job.windMph;
+      return jsonResponse({ ...job, status, windMph, canComplete: canCompleteWithWind(windMph) });
+    },
     ...overrides,
   };
 
@@ -85,6 +95,13 @@ export function stubApi(overrides: Partial<ApiHandlers> = {}) {
       return handlers.createJob(JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>);
     }
     const patchById = method === "PATCH" ? /^\/api\/jobs\/(\d+)$/.exec(path ?? "") : null;
+    const advanceById = method === "POST" ? /^\/api\/jobs\/(\d+)\/advance$/.exec(path ?? "") : null;
+    if (advanceById) {
+      return handlers.advanceJob(
+        Number(advanceById[1]),
+        JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>,
+      );
+    }
     if (patchById) {
       return handlers.updateJob(
         Number(patchById[1]),
@@ -113,6 +130,15 @@ export function stubApi(overrides: Partial<ApiHandlers> = {}) {
     patches: (): PostedJob[] =>
       fetchMock.mock.calls
         .filter(([url, init]) => init?.method === "PATCH" && /^\/api\/jobs\/\d+$/.test(url.split("?")[0] ?? ""))
+        .map(([url, init]) => ({
+          url,
+          init: init ?? {},
+          body: JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>,
+        })),
+    /** Every POST /api/jobs/:id/advance so far, with its parsed body. */
+    advances: (): PostedJob[] =>
+      fetchMock.mock.calls
+        .filter(([url, init]) => init?.method === "POST" && /^\/api\/jobs\/\d+\/advance$/.test(url.split("?")[0] ?? ""))
         .map(([url, init]) => ({
           url,
           init: init ?? {},

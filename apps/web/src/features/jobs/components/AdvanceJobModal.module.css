@@ -1,0 +1,22 @@
+/* Full width of the modal content: from-status at the left edge, to-status at the right, arrow centered. */
+.change {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.change > :first-child {
+  justify-self: start;
+}
+
+.change > :last-child {
+  justify-self: end;
+}
+
+/* The chevron icon points down; here it points to the next status. */
+.arrow {
+  flex: none;
+  transform: rotate(-90deg);
+  color: var(--color-border-default);
+}

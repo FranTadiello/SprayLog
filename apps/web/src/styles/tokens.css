@@ -53,6 +53,7 @@
   --color-info-bg: #e6f1fb;
   --color-info-text: #08365f;
   --color-text-link: #055a24;
+  --color-bg-scrim: #0d1a13a3;
 
   /* Spacing */
   --space-xs: 4px;
@@ -99,6 +100,11 @@
   :root {
     --space-page: 32px;
   }
+}
+
+/* A BottomActionBar with two rows (Figma "Stacked") is taller; it sets this attribute while mounted. */
+:root[data-bottom-bar="stacked"] {
+  --size-bottom-bar: calc(2 * var(--size-touch-min) + 3 * var(--space-md) + var(--border-hairline));
 }
 
 :root[data-theme="contrast"] {

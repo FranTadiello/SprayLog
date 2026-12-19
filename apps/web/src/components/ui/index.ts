@@ -8,6 +8,7 @@ export { ClearFilters } from "./ClearFilters";
 export { EmptyState, type EmptyStateProps, type EmptyStateKind } from "./EmptyState";
 export { JobCardSkeleton } from "./JobCardSkeleton";
 export { BottomActionBar } from "./BottomActionBar";
+export { ConfirmModal, type ConfirmModalProps } from "./ConfirmModal";
 export {
   TextField,
   SelectField,

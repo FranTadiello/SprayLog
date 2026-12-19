@@ -1,0 +1,102 @@
+/* Native <dialog> in the top layer: the browser centers it, traps focus and makes the page inert. */
+.dialog {
+  width: calc(100% - 2 * var(--space-page));
+  max-width: 440px;
+  max-height: calc(100% - 2 * var(--space-page));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  background: var(--color-bg-surface);
+  border: var(--border-default) solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-primary);
+}
+
+.dialog:focus {
+  outline: none;
+}
+
+.dialog::backdrop {
+  background: var(--color-bg-scrim);
+}
+
+/* The page behind must not scroll while the modal is open. */
+:global(html):has(.dialog[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] {
+    animation: appear 120ms ease-out;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-xl) var(--space-lg);
+  letter-spacing: var(--type-letter-spacing);
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.dangerIcon {
+  flex: none;
+  color: var(--color-error-fg);
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--type-size-title);
+  line-height: var(--type-line-title);
+  font-weight: var(--type-weight-title);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  font-size: var(--type-size-body);
+  line-height: var(--type-line-body);
+}
+
+.body p {
+  margin: 0;
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin: 0;
+  color: var(--color-error-text);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-caption);
+  font-weight: var(--type-weight-label);
+}
+
+.errorIcon {
+  flex: none;
+  color: var(--color-error-fg);
+}
+
+/* Figma: full-width buttons, confirm on top of cancel. */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}

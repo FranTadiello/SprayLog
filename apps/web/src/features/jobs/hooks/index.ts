@@ -7,3 +7,4 @@ export { useDroneModels } from "./useDroneModels";
 export { useCreateJob } from "./useCreateJob";
 export { useUpdateJob } from "./useUpdateJob";
 export { useSaveFlow } from "./useSaveFlow";
+export { useAdvanceJob } from "./useAdvanceJob";

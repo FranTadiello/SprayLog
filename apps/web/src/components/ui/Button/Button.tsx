@@ -2,7 +2,8 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "reac
 import { Link, type LinkProps } from "react-router-dom";
 import styles from "./Button.module.css";
 
-export type ButtonVariant = "primary" | "secondary" | "danger";
+/** `danger` is the outlined Delete button; `destructive` is the solid red confirm button inside a danger modal. */
+export type ButtonVariant = "primary" | "secondary" | "danger" | "destructive";
 
 interface CommonProps {
   variant?: ButtonVariant;

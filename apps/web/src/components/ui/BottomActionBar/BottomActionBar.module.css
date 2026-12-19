@@ -17,3 +17,11 @@
 .inner > * {
   flex: 1;
 }
+
+.stacked {
+  flex-direction: column;
+}
+
+.stacked > * {
+  flex: none;
+}
