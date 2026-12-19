@@ -3,6 +3,7 @@ import { render, type RenderResult } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { createMemoryRouter, MemoryRouter, RouterProvider, type RouteObject } from "react-router-dom";
 import { createQueryClient } from "@/api";
+import { ToastProvider } from "@/components/ui";
 import { ThemeProvider } from "@/hooks";
 
 interface Options {
@@ -16,7 +17,9 @@ export function renderWithProviders(ui: ReactElement, { route = "/" }: Options =
   return render(
     <ThemeProvider>
       <QueryClientProvider client={client}>
-        <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+        <ToastProvider>
+          <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+        </ToastProvider>
       </QueryClientProvider>
     </ThemeProvider>,
   );
@@ -30,7 +33,9 @@ export function renderApp(routes: RouteObject[], route = "/"): RenderResult {
   return render(
     <ThemeProvider>
       <QueryClientProvider client={client}>
-        <RouterProvider router={router} />
+        <ToastProvider>
+          <RouterProvider router={router} />
+        </ToastProvider>
       </QueryClientProvider>
     </ThemeProvider>,
   );
@@ -44,7 +49,9 @@ export function renderAppWithHistory(routes: RouteObject[], entries: string[], i
   const result = render(
     <ThemeProvider>
       <QueryClientProvider client={client}>
-        <RouterProvider router={router} />
+        <ToastProvider>
+          <RouterProvider router={router} />
+        </ToastProvider>
       </QueryClientProvider>
     </ThemeProvider>,
   );

@@ -42,6 +42,7 @@
   --color-border-focus: #0b5fa5;
   --color-error-fg: #b42318;
   --color-error-bg: #fdecea;
+  --color-error-text: #7a1a12;
   --color-warning-fg: #b25e00;
   --color-warning-bg: #fff4d6;
   --color-warning-text: #5c3300;
@@ -118,6 +119,7 @@
   --color-warning-bg: #ffffff;
   --color-success-fg: #055a24;
   --color-success-bg: #ffffff;
+  --color-error-bg: #ffffff;
 
   --type-size-body: 19px;
   --type-line-body: 26px;

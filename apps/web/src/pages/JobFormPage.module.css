@@ -1,0 +1,13 @@
+/* Shared by the New and Edit job pages: title, summary and form fill the whole container width. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+/* Below 1024px the fixed bottom bar must never cover the last field. */
+@media (max-width: 1023.98px) {
+  .page {
+    padding-bottom: calc(var(--size-bottom-bar) + env(safe-area-inset-bottom));
+  }
+}
