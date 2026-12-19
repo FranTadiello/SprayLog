@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { canEdit } from "@spraylog/shared";
+import { useLocation } from "react-router-dom";
 import type { JobDto } from "@/api";
 import { BottomActionBar, Button, IconButton, PageTitle } from "@/components/ui";
 import { useMediaQuery } from "@/hooks";
@@ -22,6 +23,8 @@ import styles from "./JobDetail.module.css";
  */
 export function JobDetail({ job }: { job: JobDto }) {
   const isDesktop = useMediaQuery(mediaQueries.desktop);
+  // Edit keeps the list address this job was opened from, so Back from Edit and then from the job reaches the list.
+  const { state } = useLocation();
   const blockedReasonId = useId();
   const [advancing, setAdvancing] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -40,7 +43,7 @@ export function JobDetail({ job }: { job: JobDto }) {
     </Button>
   ) : null;
   const editButton = canEdit(job.status) ? (
-    <Button variant="secondary" to={`/jobs/${job.id}/edit`}>
+    <Button variant="secondary" to={`/jobs/${job.id}/edit`} state={state}>
       Edit
     </Button>
   ) : null;

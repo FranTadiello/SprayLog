@@ -12,10 +12,8 @@ interface CommonProps {
 }
 
 export type ButtonProps = CommonProps & { to?: undefined } & ButtonHTMLAttributes<HTMLButtonElement>;
-export type ButtonLinkProps = CommonProps & { to: LinkProps["to"] } & Omit<
-    AnchorHTMLAttributes<HTMLAnchorElement>,
-    "href"
-  >;
+export type ButtonLinkProps = CommonProps & { to: LinkProps["to"] } & Pick<LinkProps, "replace" | "state"> &
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">;
 
 function classes(variant: ButtonVariant, className?: string) {
   return [styles.button, styles[variant], className].filter(Boolean).join(" ");

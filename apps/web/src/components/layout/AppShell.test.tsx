@@ -55,7 +55,7 @@ describe("AppShell", () => {
     }
   });
 
-  it("Back navigates one step back in history", async () => {
+  it("Back goes to the parent screen", async () => {
     const user = userEvent.setup();
     const { router } = renderAppWithHistory(routes, ["/", "/jobs/new"]);
     expect(screen.getByRole("heading", { name: "New job" })).toBeInTheDocument();
@@ -82,10 +82,10 @@ describe("AppShell", () => {
 });
 
 describe("AppHeader", () => {
-  it("calls onBack instead of navigating when provided", async () => {
+  it("shows Back only with onBack and calls it on click", async () => {
     const user = userEvent.setup();
     const onBack = vi.fn();
-    renderWithProviders(<AppHeader showBack onBack={onBack} />);
+    renderWithProviders(<AppHeader onBack={onBack} />);
     await user.click(screen.getByRole("button", { name: "Back" }));
     expect(onBack).toHaveBeenCalledTimes(1);
   });

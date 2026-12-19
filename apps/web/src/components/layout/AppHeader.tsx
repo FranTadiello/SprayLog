@@ -1,23 +1,19 @@
-import { useNavigate } from "react-router-dom";
 import { Icon } from "@/components/ui";
 import { ContrastToggle } from "./ContrastToggle";
 import styles from "./AppHeader.module.css";
 
 export interface AppHeaderProps {
-  showBack?: boolean;
-  /** Defaults to navigating one step back in history. */
+  /** Shows the Back button; the screen decides where it goes. */
   onBack?: () => void;
 }
 
-export function AppHeader({ showBack = false, onBack }: AppHeaderProps) {
-  const navigate = useNavigate();
-
+export function AppHeader({ onBack }: AppHeaderProps) {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
         <div className={styles.left}>
-          {showBack ? (
-            <button type="button" className={styles.back} aria-label="Back" onClick={onBack ?? (() => navigate(-1))}>
+          {onBack ? (
+            <button type="button" className={styles.back} aria-label="Back" onClick={onBack}>
               <Icon name="back" />
             </button>
           ) : null}

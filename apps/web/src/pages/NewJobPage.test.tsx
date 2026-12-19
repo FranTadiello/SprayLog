@@ -345,7 +345,7 @@ describe("NewJobPage: leaving", () => {
     expect(screen.queryByText("Job saved")).not.toBeInTheDocument();
   });
 
-  it("the header Back button goes back one step in history, without a POST", async () => {
+  it("the header Back button goes to the list, without a POST", async () => {
     const api = stubApi();
     const user = userEvent.setup();
     const { router } = renderAppWithHistory(routes, ["/", "/jobs/new"]);

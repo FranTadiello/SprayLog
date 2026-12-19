@@ -24,7 +24,7 @@ export function NewJobPage() {
           save(
             (callbacks) => createJob.mutate(input, callbacks),
             () => {
-              void navigate("/");
+              void navigate("/", { replace: true });
               showToast("Job saved");
             },
           )

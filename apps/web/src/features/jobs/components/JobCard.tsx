@@ -1,19 +1,21 @@
 import { Link } from "react-router-dom";
 import type { JobDto } from "@/api";
 import { Icon, StatusBadge } from "@/components/ui";
+import { useListOrigin } from "@/hooks";
 import { formatScheduledDate, STATUS_LABELS } from "../utils";
 import { WindBadge } from "./WindBadge";
 import styles from "./JobCard.module.css";
 
 /** One job. The whole card is a single link to the detail page. */
 export function JobCard({ job }: { job: JobDto }) {
+  const origin = useListOrigin();
   const date = formatScheduledDate(job.scheduledDate);
   const label = [job.fieldName, STATUS_LABELS[job.status], job.productName, `scheduled ${date}`, job.alert ?? undefined]
     .filter(Boolean)
     .join(", ");
 
   return (
-    <Link to={`/jobs/${job.id}`} className={styles.card} aria-label={label}>
+    <Link to={`/jobs/${job.id}`} state={origin} className={styles.card} aria-label={label}>
       <span className={styles.top}>
         <span className={styles.name}>{job.fieldName}</span>
         <StatusBadge status={job.status} />
