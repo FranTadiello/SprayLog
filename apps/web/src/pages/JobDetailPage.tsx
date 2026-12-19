@@ -24,7 +24,7 @@ function LoadedJob({ id }: { id: number }) {
   if (query.isPending) {
     return (
       <>
-        <PageTitle>Job</PageTitle>
+        <PageTitle visuallyHidden>Job details</PageTitle>
         <JobDetailLoading />
       </>
     );
