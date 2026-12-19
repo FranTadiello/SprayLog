@@ -3,15 +3,27 @@
   align-items: center;
   gap: var(--space-md);
   padding: var(--space-md) var(--space-lg);
-  background: var(--color-warning-bg);
-  border: var(--border-default) solid var(--color-warning-fg);
+  border: var(--border-default) solid var(--tone-fg);
   border-radius: var(--radius-md);
-  color: var(--color-warning-text);
+  background: var(--tone-bg);
+  color: var(--tone-text);
+}
+
+.warning {
+  --tone-fg: var(--color-warning-fg);
+  --tone-bg: var(--color-warning-bg);
+  --tone-text: var(--color-warning-text);
+}
+
+.error {
+  --tone-fg: var(--color-error-fg);
+  --tone-bg: var(--color-error-bg);
+  --tone-text: var(--color-error-text);
 }
 
 .icon {
   flex: none;
-  color: var(--color-warning-fg);
+  color: var(--tone-fg);
 }
 
 .text {

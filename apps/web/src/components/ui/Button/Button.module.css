@@ -50,6 +50,17 @@
   background: var(--color-error-bg);
 }
 
+/* Figma "Delete job": solid red with white text, only for confirming a destructive action. */
+.destructive {
+  background: var(--color-error-fg);
+  border-color: var(--color-error-fg);
+  color: var(--color-text-inverse);
+}
+
+.destructive:active {
+  background: var(--color-error-text);
+}
+
 /* Disabled: dashed border + muted text, never color alone. */
 .button:disabled {
   background: var(--color-bg-muted);
