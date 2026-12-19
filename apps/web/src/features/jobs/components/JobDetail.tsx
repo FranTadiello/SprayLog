@@ -51,6 +51,15 @@ export function JobDetail({ job }: { job: JobDto }) {
   const deleteButton = <IconButton icon="trash" label="Delete job" onClick={() => setDeleting(true)} />;
   const hasBar = !isDesktop && (advanceButton !== null || editButton !== null);
 
+  const alert =
+    inProgress && advance?.blocked ? (
+      <CompletionBlockedAlert detailId={blockedReasonId} />
+    ) : inProgress && job.windMph === null ? (
+      <WindMissingAlert />
+    ) : job.alert && job.status !== "COMPLETED" ? (
+      <WindAlert alert={job.alert} windMph={job.windMph} />
+    ) : null;
+
   return (
     <div className={cx(styles.page, hasBar && styles.withBar)}>
       <PageTitle
@@ -69,19 +78,7 @@ export function JobDetail({ job }: { job: JobDto }) {
       >
         {job.fieldName}
       </PageTitle>
-      {inProgress && advance?.blocked ? (
-        <div className={styles.alert}>
-          <CompletionBlockedAlert detailId={blockedReasonId} />
-        </div>
-      ) : inProgress && job.windMph === null ? (
-        <div className={styles.alert}>
-          <WindMissingAlert />
-        </div>
-      ) : job.alert && job.status !== "COMPLETED" ? (
-        <div className={styles.alert}>
-          <WindAlert alert={job.alert} windMph={job.windMph} />
-        </div>
-      ) : null}
+      {alert ? <div className={styles.alert}>{alert}</div> : null}
       <div className={styles.summary}>
         <StatusSteps status={job.status} />
         <div className={styles.totals}>

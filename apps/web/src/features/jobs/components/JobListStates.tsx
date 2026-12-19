@@ -1,6 +1,6 @@
-import { ApiError } from "@/api";
 import { Button, EmptyState, JobCardSkeleton } from "@/components/ui";
 import a11y from "@/styles/a11y.module.css";
+import { apiErrorDetail } from "../utils";
 import listStyles from "./JobList.module.css";
 
 const SKELETON_COUNT = 4;
@@ -26,8 +26,7 @@ export function JobListLoading() {
  * (it has an error code) is shown instead. Generic fallbacks like "Request failed (502)" are not.
  */
 export function JobListError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
-  const detail =
-    error instanceof ApiError && !error.isNetworkError && error.code !== "UNKNOWN_ERROR" ? error.message : undefined;
+  const detail = apiErrorDetail(error);
   return (
     <EmptyState
       kind="error"

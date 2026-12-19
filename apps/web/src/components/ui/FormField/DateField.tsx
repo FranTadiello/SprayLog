@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { cx } from "@/lib/cx";
 import { Icon } from "../Icon";
 import { describedBy, useFieldIds } from "./fieldIds";
 import { FieldControl, FieldShell, type FieldChromeProps } from "./FieldShell";
@@ -18,7 +19,7 @@ export function DateField({ label, required, hint, error, id, className, ...inpu
           type="date"
           id={ids.id}
           required={required}
-          className={`${styles.input} ${styles.date}`}
+          className={cx(styles.input, styles.date)}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(ids, { hint, error })}
         />

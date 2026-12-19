@@ -1,4 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
+import { cx } from "@/lib/cx";
 import { Icon } from "../Icon";
 import { describedBy, useFieldIds } from "./fieldIds";
 import { FieldControl, FieldShell, type FieldChromeProps } from "./FieldShell";
@@ -50,7 +51,7 @@ export function SelectField({
           id={ids.id}
           required={required}
           disabled={isDisabled}
-          className={`${styles.input} ${styles.select}`}
+          className={cx(styles.input, styles.select)}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(ids, { hint, error })}
           aria-busy={loading || undefined}

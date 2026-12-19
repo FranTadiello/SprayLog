@@ -1,6 +1,7 @@
-import { ApiError } from "@/api";
 import { Button, EmptyState, PageTitle } from "@/components/ui";
+import { cx } from "@/lib/cx";
 import a11y from "@/styles/a11y.module.css";
+import { apiErrorDetail } from "../utils";
 import styles from "./JobDetail.module.css";
 
 /** Skeleton shaped like the detail (steps, totals, rows); "Loading job…" is announced once. */
@@ -11,10 +12,10 @@ export function JobDetailLoading() {
         Loading job…
       </p>
       <div aria-hidden="true" className={styles.skeletonBody}>
-        <span className={`${styles.bar} ${styles.barTitle}`} />
-        <span className={`${styles.bar} ${styles.barSteps}`} />
-        <span className={`${styles.bar} ${styles.barTotals}`} />
-        <span className={`${styles.bar} ${styles.barRows}`} />
+        <span className={cx(styles.bar, styles.barTitle)} />
+        <span className={cx(styles.bar, styles.barSteps)} />
+        <span className={cx(styles.bar, styles.barTotals)} />
+        <span className={cx(styles.bar, styles.barRows)} />
       </div>
     </div>
   );
@@ -39,8 +40,7 @@ export function JobDetailNotFound() {
 
 /** Network or server failure while loading one job. */
 export function JobDetailError({ error, onRetry }: { error: unknown; onRetry: () => void }) {
-  const detail =
-    error instanceof ApiError && !error.isNetworkError && error.code !== "UNKNOWN_ERROR" ? error.message : undefined;
+  const detail = apiErrorDetail(error);
   return (
     <>
       <PageTitle visuallyHidden>Job details</PageTitle>
