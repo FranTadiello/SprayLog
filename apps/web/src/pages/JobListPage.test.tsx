@@ -21,7 +21,7 @@ describe("JobListPage", () => {
 
   it("does not call the API on pages other than the list", () => {
     const fetchMock = stubFetch(() => jsonResponse({}));
-    renderApp(routes, "/jobs/42");
+    renderApp(routes, "/jobs/abc");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

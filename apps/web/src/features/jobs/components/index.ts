@@ -1,6 +1,13 @@
 export { JobCard } from "./JobCard";
 export { JobList } from "./JobList";
 export { JobListFilters } from "./JobListFilters";
+export { JobListContent } from "./JobListContent";
+export { JobDetail } from "./JobDetail";
+export { JobDetailLoading, JobDetailNotFound, JobDetailError } from "./JobDetailStates";
+export { StatBox } from "./StatBox";
+export { DetailRow, DetailList } from "./DetailRow";
+export { StatusStep, StatusSteps, type StepState } from "./StatusStep";
+export { WindAlert } from "./WindAlert";
 export { JobListLoading, JobListError, JobListEmpty, JobListNoMatches } from "./JobListStates";
 export { WindBadge } from "./WindBadge";
 export { JobForm, type JobFormProps } from "./JobForm";

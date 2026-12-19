@@ -1,0 +1,102 @@
+/* One column on mobile (same order as the Figma screens); from 640px summary and details sit side by side. */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+}
+
+/* Below 1024px the fixed bottom bar must never cover the last row. */
+@media (max-width: 1023.98px) {
+  .withBar {
+    padding-bottom: calc(var(--size-bottom-bar) + env(safe-area-inset-bottom));
+  }
+}
+
+.heading {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.formula {
+  color: var(--color-text-muted);
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-caption);
+  letter-spacing: var(--type-letter-spacing);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-md);
+}
+
+@media (min-width: 640px) {
+  .page {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-xl);
+    align-items: start;
+  }
+
+  .heading,
+  .alert,
+  .actions {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Loading placeholder */
+.skeleton {
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.skeletonBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.bar {
+  display: block;
+  background: var(--color-border-muted);
+  border-radius: var(--radius-md);
+}
+
+.barTitle {
+  width: 180px;
+  max-width: 100%;
+  height: 28px;
+}
+
+.barSteps {
+  height: 60px;
+}
+
+.barTotals {
+  height: 128px;
+}
+
+.barRows {
+  height: 336px;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}

@@ -14,7 +14,7 @@ describe("routing and pages", () => {
   it.each([
     ["/", "Jobs", "Jobs · SprayLog"],
     ["/jobs/new", "New job", "New job · SprayLog"],
-    ["/jobs/42", "Job details", "Job details · SprayLog"],
+    ["/jobs/abc", "Job details", "Job not found · SprayLog"],
     ["/jobs/42/edit", "Edit job", "Edit job · SprayLog"],
     ["/nope", "Page not found", "Page not found · SprayLog"],
     ["/jobs/42/unknown", "Page not found", "Page not found · SprayLog"],
@@ -25,8 +25,8 @@ describe("routing and pages", () => {
     await waitFor(() => expect(document.title).toBe(title));
   });
 
-  it.each(["/jobs/42", "/jobs/42/edit"])("%s placeholder says coming soon", (path) => {
-    renderApp(routes, path);
+  it("/jobs/42/edit is still a placeholder", () => {
+    renderApp(routes, "/jobs/42/edit");
     expect(screen.getByText("Coming soon")).toBeInTheDocument();
   });
 
@@ -49,10 +49,5 @@ describe("routing and pages", () => {
     await router.navigate("/jobs/new");
     expect(await screen.findByRole("heading", { name: "New job" })).toBeInTheDocument();
     await waitFor(() => expect(document.title).toBe("New job · SprayLog"));
-  });
-
-  it("matches the id param for numeric and non-numeric ids (no validation yet)", () => {
-    renderApp(routes, "/jobs/abc");
-    expect(screen.getByRole("heading", { name: "Job details" })).toBeInTheDocument();
   });
 });
