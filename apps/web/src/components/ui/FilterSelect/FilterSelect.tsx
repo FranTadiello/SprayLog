@@ -1,6 +1,7 @@
 import { useId, type ChangeEvent } from "react";
 import { Icon } from "../Icon";
 import styles from "./FilterSelect.module.css";
+import { cx } from "@/lib/cx";
 
 export interface FilterSelectOption {
   value: string;
@@ -21,7 +22,7 @@ export interface FilterSelectProps {
 /** Figma "Filter Select": a native <select> with the label inside the 56px box and a chevron. */
 export function FilterSelect({ label, value, options, onChange, active = false, className }: FilterSelectProps) {
   const id = useId();
-  const classes = [styles.box, active ? styles.active : undefined, className].filter(Boolean).join(" ");
+  const classes = cx(styles.box, active && styles.active, className);
 
   return (
     <div className={classes}>

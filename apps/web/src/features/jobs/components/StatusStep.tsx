@@ -3,6 +3,7 @@ import { Icon } from "@/components/ui";
 import a11y from "@/styles/a11y.module.css";
 import { STATUS_LABELS } from "../utils";
 import styles from "./StatusStep.module.css";
+import { cx } from "@/lib/cx";
 
 const ORDER: readonly JobStatus[] = ["PLANNED", "IN_PROGRESS", "COMPLETED"];
 
@@ -34,7 +35,7 @@ interface StatusStepProps {
 export function StatusStep({ status, state, position }: StatusStepProps) {
   return (
     <li
-      className={[styles.step, styles[state], styles[position]].join(" ")}
+      className={cx(styles.step, styles[state], styles[position])}
       aria-current={state === "current" ? "step" : undefined}
     >
       <span className={styles.marker}>

@@ -1,8 +1,14 @@
 import { useParams } from "react-router-dom";
 import { PageTitle } from "@/components/ui";
-import { JobDetail, JobDetailError, JobDetailLoading, JobDetailNotFound } from "@/features/jobs";
-import { useJob } from "@/features/jobs/hooks";
-import { isNotFoundError, parseJobId } from "@/features/jobs/utils";
+import {
+  isNotFoundError,
+  JobDetail,
+  JobDetailError,
+  JobDetailLoading,
+  JobDetailNotFound,
+  parseJobId,
+  useJob,
+} from "@/features/jobs";
 import { usePageTitle } from "@/hooks";
 
 export function JobDetailPage() {

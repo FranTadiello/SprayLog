@@ -13,6 +13,7 @@ import { StatBox } from "./StatBox";
 import { StatusSteps } from "./StatusStep";
 import { CompletionBlockedAlert, WindAlert, WindMissingAlert } from "./WindAlert";
 import styles from "./JobDetail.module.css";
+import { cx } from "@/lib/cx";
 
 /**
  * Every number shown here comes from the API (`totalGal`, `tankLoads`, ...); nothing is recomputed.
@@ -51,7 +52,7 @@ export function JobDetail({ job }: { job: JobDto }) {
   const hasBar = !isDesktop && (advanceButton !== null || editButton !== null);
 
   return (
-    <div className={[styles.page, hasBar ? styles.withBar : ""].join(" ")}>
+    <div className={cx(styles.page, hasBar && styles.withBar)}>
       <PageTitle
         className={styles.heading}
         action={

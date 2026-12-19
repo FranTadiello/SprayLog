@@ -1,7 +1,6 @@
 import { useRef } from "react";
 import { BottomActionBar, Button, PageTitle } from "@/components/ui";
-import { JobListContent } from "@/features/jobs";
-import { useJobListView } from "@/features/jobs/hooks";
+import { JobListContent, useJobListView } from "@/features/jobs";
 import { useListOrigin, useMediaQuery, usePageTitle } from "@/hooks";
 import { mediaQueries } from "@/styles/breakpoints";
 import styles from "./JobListPage.module.css";

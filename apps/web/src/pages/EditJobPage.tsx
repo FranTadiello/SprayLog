@@ -2,9 +2,19 @@ import { canEdit } from "@spraylog/shared";
 import { useNavigate, useParams } from "react-router-dom";
 import type { JobDto } from "@/api";
 import { Button, EmptyState, PageTitle, useToast } from "@/components/ui";
-import { JobDetailError, JobDetailNotFound, JobForm, JobFormSkeleton } from "@/features/jobs";
-import { useJob, useSaveFlow, useUpdateJob } from "@/features/jobs/hooks";
-import { buildUpdateInput, isNotFoundError, jobToFormValues, parseJobId } from "@/features/jobs/utils";
+import {
+  buildUpdateInput,
+  isNotFoundError,
+  JobDetailError,
+  JobDetailNotFound,
+  JobForm,
+  JobFormSkeleton,
+  jobToFormValues,
+  parseJobId,
+  useJob,
+  useSaveFlow,
+  useUpdateJob,
+} from "@/features/jobs";
 import { useBackTarget, usePageTitle } from "@/hooks";
 import styles from "./JobFormPage.module.css";
 

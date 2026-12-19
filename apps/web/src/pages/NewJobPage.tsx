@@ -1,7 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { PageTitle, useToast } from "@/components/ui";
-import { JobForm } from "@/features/jobs";
-import { useCreateJob, useSaveFlow } from "@/features/jobs/hooks";
+import { JobForm, useCreateJob, useSaveFlow } from "@/features/jobs";
 import { usePageTitle } from "@/hooks";
 import styles from "./JobFormPage.module.css";
 

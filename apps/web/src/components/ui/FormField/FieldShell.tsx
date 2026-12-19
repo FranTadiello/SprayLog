@@ -3,6 +3,7 @@ import a11y from "@/styles/a11y.module.css";
 import { Icon } from "../Icon";
 import type { FieldIds } from "./fieldIds";
 import styles from "./FormField.module.css";
+import { cx } from "@/lib/cx";
 
 /** Props every form field shares (Figma "Form Field": label, control, optional hint, error row). */
 export interface FieldChromeProps {
@@ -24,10 +25,10 @@ interface FieldShellProps extends Pick<FieldChromeProps, "label" | "required" | 
 }
 
 export function FieldShell({ ids, label, required, hint, error, disabled, className, children }: FieldShellProps) {
-  const classes = [styles.field, className].filter(Boolean).join(" ");
+  const classes = cx(styles.field, className);
   return (
     <div className={classes}>
-      <label htmlFor={ids.id} className={[styles.label, disabled ? styles.labelDisabled : ""].join(" ").trim()}>
+      <label htmlFor={ids.id} className={cx(styles.label, disabled && styles.labelDisabled)}>
         {label}
         {required ? (
           <>
@@ -61,13 +62,11 @@ interface FieldControlProps {
 
 /** The 56px bordered box around the input and its trailing icon. */
 export function FieldControl({ invalid, readOnly, disabled, children }: FieldControlProps) {
-  const classes = [
+  const classes = cx(
     styles.control,
-    invalid ? styles.invalid : "",
-    readOnly ? styles.readOnly : "",
-    disabled ? styles.disabled : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+    invalid && styles.invalid,
+    readOnly && styles.readOnly,
+    disabled && styles.disabled,
+  );
   return <div className={classes}>{children}</div>;
 }

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import styles from "./BottomActionBar.module.css";
+import { cx } from "@/lib/cx";
 
 interface BottomActionBarProps {
   children: ReactNode;
@@ -18,7 +19,7 @@ interface BottomActionBarProps {
 export function BottomActionBar({ children, split = false }: BottomActionBarProps) {
   return (
     <div className={styles.bar}>
-      <div className={[styles.inner, split ? styles.split : ""].filter(Boolean).join(" ")}>{children}</div>
+      <div className={cx(styles.inner, split && styles.split)}>{children}</div>
     </div>
   );
 }

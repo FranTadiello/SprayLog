@@ -1,6 +1,7 @@
 import { COMPLETE_BLOCK_WIND_MPH, HIGH_WIND_THRESHOLD_MPH } from "@spraylog/shared";
 import { Icon } from "@/components/ui";
 import styles from "./WindAlert.module.css";
+import { cx } from "@/lib/cx";
 
 interface AlertBoxProps {
   tone: "warning" | "error";
@@ -13,7 +14,7 @@ interface AlertBoxProps {
 /** Figma "Alert": icon + title + detail inside a thick border, readable without color. */
 function AlertBox({ tone, title, detail, detailId }: AlertBoxProps) {
   return (
-    <div className={[styles.alert, styles[tone]].join(" ")} role="status">
+    <div className={cx(styles.alert, styles[tone])} role="status">
       <Icon name={tone === "error" ? "error" : "warning"} size={36} className={styles.icon} />
       <div className={styles.text}>
         <p className={styles.title}>{title}</p>
