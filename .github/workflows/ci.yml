@@ -1,7 +1,10 @@
-# CI for SprayLog: on every pull request to main (and on pushes to main) this
-# runs the API + shared checks: typecheck of every workspace and the full test
-# suite against a real Postgres service container.
-# The `web` and `e2e` jobs are added in later slices (C2, C3).
+# CI for SprayLog: on every pull request to main (and on pushes to main) three
+# independent jobs run in parallel:
+#   - api-and-shared: typecheck + full test suite of the API and the shared
+#     package, against a real Postgres service container.
+#   - lint: ESLint and Prettier format check (no database needed).
+#   - web: typecheck, tests and production build of the web app.
+# The `e2e` job comes in slice C3.
 name: CI
 
 on:
@@ -68,7 +71,58 @@ jobs:
         run: npm run db:test:prepare -w @spraylog/api
 
       - name: Typecheck
-        run: npm run typecheck
+        run: npm run typecheck -w @spraylog/api -w @spraylog/shared
 
       - name: Test
-        run: npm test
+        run: npm test -w @spraylog/api -w @spraylog/shared
+
+  lint:
+    name: Lint and format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+  web:
+    name: Web
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck -w @spraylog/web
+
+      - name: Test
+        run: npm test -w @spraylog/web
+
+      - name: Build
+        run: npm run build -w @spraylog/web
