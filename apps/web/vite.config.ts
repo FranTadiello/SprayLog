@@ -18,6 +18,8 @@ export default defineConfig(({ mode }) => {
     test: {
       environment: "jsdom",
       testTimeout: 15_000,
+      // Each file boots its own jsdom; with one worker per core (11 here) they starve each other and the suite is ~3x slower.
+      maxWorkers: 4,
       globals: true,
       setupFiles: ["./src/test/setup.ts"],
       css: { modules: { classNameStrategy: "non-scoped" } },

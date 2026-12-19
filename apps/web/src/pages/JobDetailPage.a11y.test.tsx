@@ -1,4 +1,5 @@
 import { screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { configureAxe } from "vitest-axe";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { THEME_STORAGE_KEY } from "@/hooks";
@@ -34,5 +35,16 @@ describe.each([
     // The current status is exposed without color: aria-current plus the step text.
     const current = container.querySelector('[aria-current="step"]');
     expect(current).toHaveTextContent("In Progress, current step");
+  });
+
+  it("has no violations with the wind modal open on an in-progress job without wind", async () => {
+    if (theme) window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    mockViewportWidth(1280);
+    stubApi({ getJob: () => jsonResponse(makeJob({ id: 5, status: "IN_PROGRESS", windMph: null })) });
+    const { container } = renderApp(routes, "/jobs/5");
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Mark as Completed" }));
+    expect(await screen.findByRole("dialog", { name: "Mark as Completed?" })).toBeInTheDocument();
+    if (theme) await waitFor(() => expect(document.documentElement.dataset.theme).toBe("contrast"));
+    expect(await axe(container)).toHaveNoViolations();
   });
 });
