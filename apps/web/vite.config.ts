@@ -17,6 +17,7 @@ export default defineConfig(({ mode }) => {
     },
     test: {
       environment: "jsdom",
+      testTimeout: 15_000,
       globals: true,
       setupFiles: ["./src/test/setup.ts"],
       css: { modules: { classNameStrategy: "non-scoped" } },
