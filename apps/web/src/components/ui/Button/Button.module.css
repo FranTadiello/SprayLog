@@ -1,0 +1,60 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: var(--size-touch-min);
+  padding: var(--space-sm) var(--space-lg);
+  border: var(--border-default) solid transparent;
+  border-radius: var(--radius-md);
+  font-size: var(--type-size-body);
+  line-height: var(--type-line-body);
+  font-weight: var(--type-weight-label);
+  letter-spacing: var(--type-letter-spacing);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:focus-visible {
+  outline-offset: 3px;
+}
+
+.primary {
+  background: var(--color-brand);
+  border-color: var(--color-border-brand);
+  color: var(--color-text-on-brand);
+}
+
+.primary:active {
+  background: var(--color-brand-pressed);
+}
+
+.secondary {
+  background: var(--color-bg-surface);
+  border-color: var(--color-border-default);
+  color: var(--color-text-primary);
+}
+
+.secondary:active {
+  background: var(--color-bg-muted);
+}
+
+.danger {
+  background: var(--color-bg-surface);
+  border-color: var(--color-error-fg);
+  color: var(--color-error-fg);
+}
+
+.danger:active {
+  background: var(--color-error-bg);
+}
+
+/* Disabled: dashed border + muted text, never color alone. */
+.button:disabled {
+  background: var(--color-bg-muted);
+  border-color: var(--color-border-muted);
+  border-style: dashed;
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}

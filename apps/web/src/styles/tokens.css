@@ -49,14 +49,16 @@
   --color-success-bg: #e3f1cc;
   --color-success-text: #055a24;
   --color-info-fg: #0b5fa5;
-  --color-info-bg: #e6f0f9;
-  --color-info-text: #0b5fa5;
+  --color-info-bg: #e6f1fb;
+  --color-info-text: #08365f;
+  --color-text-link: #055a24;
 
   /* Spacing */
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 12px;
   --space-lg: 16px;
+  --space-xl: 24px;
 
   /* Radius */
   --radius-sm: 2px;
@@ -72,6 +74,8 @@
   /* Sizes */
   --size-touch-min: 56px;
   --size-header: 72px;
+  /* Fixed bottom action bar: button + vertical padding + top border (add env(safe-area-inset-bottom)). */
+  --size-bottom-bar: calc(var(--size-touch-min) + 2 * var(--space-md) + var(--border-hairline));
 
   /* Breakpoints (mobile-first). Custom properties cannot be used inside @media,
      so CSS Modules use the literal values: @media (min-width: 640px) / (min-width: 1024px).

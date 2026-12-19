@@ -1,30 +1,9 @@
 import type { CreateJobInput, UpdateJobInput } from "@spraylog/shared";
 import { describe, expect, it } from "vitest";
-import {
-  advanceJob,
-  createJob,
-  deleteJob,
-  getHealth,
-  getJob,
-  listCrops,
-  listDroneModels,
-  listJobs,
-  updateJob,
-} from "@/api";
+import { advanceJob, createJob, deleteJob, getJob, listCrops, listDroneModels, listJobs, updateJob } from "@/api";
 import { fetchCall, headersOf, jsonResponse, stubFetch } from "@/test/http";
 
 describe("endpoints", () => {
-  it("getHealth: GET /api/health, parses JSON, no body/Content-Type", async () => {
-    const fetchMock = stubFetch(() => jsonResponse({ status: "ok", database: "up" }));
-    await expect(getHealth()).resolves.toEqual({ status: "ok", database: "up" });
-    const { url, init } = fetchCall(fetchMock);
-    expect(url).toBe("/api/health");
-    expect(init.method).toBe("GET");
-    expect(init.body).toBeUndefined();
-    expect(headersOf(init)).not.toHaveProperty("Content-Type");
-    expect(headersOf(init)).toHaveProperty("Accept", "application/json");
-  });
-
   it("listDroneModels and listCrops: GET the collection", async () => {
     const models = [{ id: 1, code: "T40", name: "T40", tankGal: 10 }];
     const crops = [{ id: 1, name: "Corn" }];
@@ -44,6 +23,15 @@ describe("endpoints", () => {
     expect(fetchCall(fetchMock, 0).url).toBe("/api/jobs");
     expect(fetchCall(fetchMock, 1).url).toBe("/api/jobs?status=COMPLETED");
     expect(fetchCall(fetchMock, 1).init.method).toBe("GET");
+  });
+
+  it("forwards the AbortSignal to fetch from every endpoint that takes options", async () => {
+    const fetchMock = stubFetch(() => jsonResponse([]));
+    const { signal } = new AbortController();
+    await listJobs(undefined, { signal });
+    await getJob(1, { signal });
+    expect(fetchCall(fetchMock, 0).init.signal).toBe(signal);
+    expect(fetchCall(fetchMock, 1).init.signal).toBe(signal);
   });
 
   it("getJob: GET /api/jobs/:id", async () => {

@@ -1,0 +1,54 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--color-bg-surface);
+  border: var(--border-hairline) solid var(--color-border-muted);
+  border-radius: var(--radius-md);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.bar {
+  display: block;
+  max-width: 100%;
+  background: var(--color-border-muted);
+  border-radius: var(--radius-sm);
+}
+
+.name {
+  width: 150px;
+  height: 22px;
+}
+
+.badge {
+  width: 92px;
+  height: 26px;
+}
+
+.product {
+  width: 220px;
+  height: 16px;
+}
+
+.date {
+  width: 120px;
+  height: 16px;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}

@@ -1,0 +1,53 @@
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.selects {
+  display: flex;
+  gap: var(--space-md);
+}
+
+.status {
+  flex: 1;
+}
+
+.sort {
+  flex: none;
+  width: 120px;
+}
+
+.action {
+  display: flex;
+}
+
+@media (min-width: 640px) {
+  .toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .selects {
+    gap: var(--space-md);
+  }
+
+  .sort {
+    width: 140px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .toolbar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .withAction {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
+  .action {
+    justify-content: flex-end;
+  }
+}

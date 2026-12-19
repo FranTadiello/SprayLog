@@ -1,0 +1,54 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  height: 100%;
+  padding: var(--space-md);
+  background: var(--color-bg-surface);
+  border: var(--border-hairline) solid var(--color-border-muted);
+  border-radius: var(--radius-lg);
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+
+.card:hover {
+  border-color: var(--color-border-default);
+}
+
+.card:focus-visible {
+  outline-offset: 3px;
+}
+
+.top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  width: 100%;
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--type-size-title);
+  line-height: var(--type-line-title);
+  font-weight: var(--type-weight-title);
+  letter-spacing: var(--type-letter-spacing);
+  overflow-wrap: anywhere;
+}
+
+.product {
+  overflow-wrap: anywhere;
+}
+
+.date {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.date svg {
+  flex: none;
+  color: var(--color-border-default);
+}

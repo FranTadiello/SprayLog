@@ -1,0 +1,19 @@
+.bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 5;
+  background: var(--color-bg-surface);
+  border-top: var(--border-hairline) solid var(--color-border-muted);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.inner {
+  composes: container from "../../../styles/container.module.css";
+  display: flex;
+  gap: var(--space-md);
+  padding-block: var(--space-md);
+}
+
+.inner > * {
+  flex: 1;
+}

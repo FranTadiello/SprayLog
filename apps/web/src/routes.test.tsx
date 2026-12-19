@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { routes } from "@/routes";
@@ -7,7 +7,7 @@ import { renderApp, renderAppWithHistory } from "@/test/render";
 
 describe("routing and pages", () => {
   beforeEach(() => {
-    stubFetch(() => jsonResponse({ status: "ok", database: "up" }));
+    stubFetch(() => jsonResponse([]));
     document.title = "";
   });
 
@@ -18,11 +18,11 @@ describe("routing and pages", () => {
     ["/jobs/42/edit", "Edit job", "Edit job · SprayLog"],
     ["/nope", "Page not found", "Page not found · SprayLog"],
     ["/jobs/42/unknown", "Page not found", "Page not found · SprayLog"],
-  ])("%s renders heading %j and title %j", (path, heading, title) => {
+  ])("%s renders heading %j and title %j", async (path, heading, title) => {
     renderApp(routes, path);
     expect(screen.getByRole("heading", { level: 1, name: heading })).toBeInTheDocument();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(document.title).toBe(title);
+    await waitFor(() => expect(document.title).toBe(title));
   });
 
   it.each(["/jobs/new", "/jobs/42", "/jobs/42/edit"])("%s placeholder says coming soon", (path) => {
@@ -40,15 +40,15 @@ describe("routing and pages", () => {
     renderApp(routes, "/nope");
     await user.click(screen.getByRole("link", { name: "Back to jobs" }));
     expect(await screen.findByRole("heading", { name: "Jobs" })).toBeInTheDocument();
-    expect(document.title).toBe("Jobs · SprayLog");
+    await waitFor(() => expect(document.title).toBe("Jobs · SprayLog"));
   });
 
   it("updates document.title when navigating between pages", async () => {
     const { router } = renderAppWithHistory(routes, ["/"]);
-    expect(document.title).toBe("Jobs · SprayLog");
+    await waitFor(() => expect(document.title).toBe("Jobs · SprayLog"));
     await router.navigate("/jobs/new");
     expect(await screen.findByRole("heading", { name: "New job" })).toBeInTheDocument();
-    expect(document.title).toBe("New job · SprayLog");
+    await waitFor(() => expect(document.title).toBe("New job · SprayLog"));
   });
 
   it("matches the id param for numeric and non-numeric ids (no validation yet)", () => {

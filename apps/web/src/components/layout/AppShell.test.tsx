@@ -8,7 +8,7 @@ import { AppHeader } from "./AppHeader";
 
 describe("AppShell", () => {
   beforeEach(() => {
-    stubFetch(() => jsonResponse({ status: "ok", database: "up" }));
+    stubFetch(() => jsonResponse([]));
   });
 
   it("exposes banner and main landmarks (one each) with main#main", () => {

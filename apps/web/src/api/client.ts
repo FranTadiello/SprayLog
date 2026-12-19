@@ -34,6 +34,10 @@ async function parseJson(response: Response): Promise<unknown> {
   }
 }
 
+function isAbortError(error: unknown): boolean {
+  return error instanceof DOMException && error.name === "AbortError";
+}
+
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = "GET", body, query, signal } = options;
   const init: RequestInit = { method, headers: { Accept: "application/json" } };
@@ -46,7 +50,9 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   let response: Response;
   try {
     response = await fetch(buildUrl(path, query), init);
-  } catch {
+  } catch (error) {
+    // A cancelled request (e.g. TanStack Query unmounting a query) is not a network failure.
+    if (isAbortError(error)) throw error;
     throw new ApiError({
       status: 0,
       code: NETWORK_ERROR,

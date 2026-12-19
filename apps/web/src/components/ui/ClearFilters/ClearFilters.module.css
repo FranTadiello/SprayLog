@@ -1,0 +1,26 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: 48px;
+  padding: var(--space-sm);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+  color: var(--color-text-link);
+  font-size: var(--type-size-body);
+  line-height: var(--type-line-body);
+  font-weight: var(--type-weight-label);
+  letter-spacing: var(--type-letter-spacing);
+  cursor: pointer;
+}
+
+.text {
+  text-decoration: underline;
+  text-underline-position: from-font;
+}
+
+.button:active .text {
+  text-decoration-thickness: 2px;
+}
