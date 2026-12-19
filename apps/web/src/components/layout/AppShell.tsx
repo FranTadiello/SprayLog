@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
-import { useBackTarget } from "@/hooks";
+import { useBackTarget, useScrollToTop } from "@/hooks";
 import { AppHeader } from "./AppHeader";
 import styles from "./AppShell.module.css";
 
 export function AppShell({ children }: { children?: ReactNode }) {
   const navigate = useNavigate();
   const back = useBackTarget();
+  useScrollToTop();
 
   return (
     <div className={styles.shell}>
