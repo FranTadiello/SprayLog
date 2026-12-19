@@ -35,6 +35,7 @@ describe("Icon", () => {
       "error",
       "lock",
       "search",
+      "trash",
       "warning",
     ] as const) {
       const { container, unmount } = render(<Icon name={name} />);

@@ -2,8 +2,8 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "reac
 import { Link, type LinkProps } from "react-router-dom";
 import styles from "./Button.module.css";
 
-/** `danger` is the outlined Delete button; `destructive` is the solid red confirm button inside a danger modal. */
-export type ButtonVariant = "primary" | "secondary" | "danger" | "destructive";
+/** `destructive` is the solid red confirm button inside a danger modal. */
+export type ButtonVariant = "primary" | "secondary" | "destructive";
 
 interface CommonProps {
   variant?: ButtonVariant;
@@ -22,7 +22,7 @@ function classes(variant: ButtonVariant, className?: string) {
 }
 
 /**
- * Figma "Button": Primary / Secondary / Danger, 56px high. Pass `to` to render a router link that looks
+ * Figma "Button": Primary / Secondary (and the solid red confirm of a danger modal), 56px high. Pass `to` to render a router link that looks
  * the same (navigation, e.g. "+ New job"); otherwise it is a real <button> (type defaults to "button").
  */
 export function Button(props: ButtonProps | ButtonLinkProps) {

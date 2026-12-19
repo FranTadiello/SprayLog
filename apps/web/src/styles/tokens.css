@@ -43,6 +43,7 @@
   --color-error-fg: #b42318;
   --color-error-bg: #fdecea;
   --color-error-text: #7a1a12;
+  --color-bg-danger-hover: #fef5f4;
   --color-warning-fg: #b25e00;
   --color-warning-bg: #fff4d6;
   --color-warning-text: #5c3300;
@@ -72,6 +73,9 @@
   --border-hairline: 1px;
   --border-default: 2px;
   --border-strong: 3px;
+  /* Icon buttons: hover and pressed only add a border in high contrast. */
+  --border-hover-icon: 0px;
+  --border-pressed-icon: 0px;
 
   /* Sizes */
   --size-touch-min: 56px;
@@ -102,11 +106,6 @@
   }
 }
 
-/* A BottomActionBar with two rows (Figma "Stacked") is taller; it sets this attribute while mounted. */
-:root[data-bottom-bar="stacked"] {
-  --size-bottom-bar: calc(2 * var(--size-touch-min) + 3 * var(--space-md) + var(--border-hairline));
-}
-
 :root[data-theme="contrast"] {
   --color-bg-header: #0d1a13;
   --color-bg-page: #ffffff;
@@ -126,6 +125,7 @@
   --color-success-fg: #055a24;
   --color-success-bg: #ffffff;
   --color-error-bg: #ffffff;
+  --color-bg-danger-hover: #fdecea;
 
   --type-size-body: 19px;
   --type-line-body: 26px;
@@ -142,4 +142,6 @@
 
   --border-hairline: 2px;
   --border-default: 3px;
+  --border-hover-icon: 5px;
+  --border-pressed-icon: 3px;
 }

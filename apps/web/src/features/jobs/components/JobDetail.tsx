@@ -1,11 +1,12 @@
 import { useId, useState } from "react";
 import { canEdit } from "@spraylog/shared";
 import type { JobDto } from "@/api";
-import { BottomActionBar, Button, PageTitle } from "@/components/ui";
+import { BottomActionBar, Button, IconButton, PageTitle } from "@/components/ui";
 import { useMediaQuery } from "@/hooks";
 import { mediaQueries } from "@/styles/breakpoints";
 import { describeAdvance, formatScheduledDate } from "../utils";
 import { AdvanceJobModal } from "./AdvanceJobModal";
+import { DeleteJobModal } from "./DeleteJobModal";
 import { DetailList, DetailRow } from "./DetailRow";
 import { StatBox } from "./StatBox";
 import { StatusSteps } from "./StatusStep";
@@ -15,13 +16,15 @@ import styles from "./JobDetail.module.css";
 /**
  * Every number shown here comes from the API (`totalGal`, `tankLoads`, ...); nothing is recomputed.
  * The wind alerts are advice for work still ahead, so (as in the Figma) a COMPLETED job shows none.
- * Actions: from 1024px one block at the top right, level with the title; below it the fixed bottom bar
- * (Figma "Stacked"). Only one of the two is rendered, so each button exists once for assistive tech.
+ * Delete is a trash icon at the right of the title row, for every status. The other actions are one group
+ * beside it from 1024px ([advance][Edit], the trash set apart at the end) and the fixed bottom bar (Figma
+ * "Split") below it; a COMPLETED job has no bar. Only one layout is rendered, so each control exists once.
  */
 export function JobDetail({ job }: { job: JobDto }) {
   const isDesktop = useMediaQuery(mediaQueries.desktop);
   const blockedReasonId = useId();
   const [advancing, setAdvancing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const { droneModel } = job;
   const loads = `${job.tankLoads} ${job.tankLoads === 1 ? "load" : "loads"}`;
   const advance = describeAdvance(job);
@@ -41,19 +44,27 @@ export function JobDetail({ job }: { job: JobDto }) {
       Edit
     </Button>
   ) : null;
-  const hasActions = advanceButton !== null || editButton !== null;
+  const deleteButton = <IconButton icon="trash" label="Delete job" onClick={() => setDeleting(true)} />;
+  const hasBar = !isDesktop && (advanceButton !== null || editButton !== null);
 
   return (
-    <div className={[styles.page, hasActions && !isDesktop ? styles.withBar : ""].join(" ")}>
-      <div className={styles.heading}>
-        <PageTitle>{job.fieldName}</PageTitle>
-        {hasActions && isDesktop ? (
-          <div className={styles.topActions}>
-            {advanceButton}
-            {editButton}
-          </div>
-        ) : null}
-      </div>
+    <div className={[styles.page, hasBar ? styles.withBar : ""].join(" ")}>
+      <PageTitle
+        className={styles.heading}
+        action={
+          isDesktop ? (
+            <div className={styles.topActions}>
+              {advanceButton}
+              {editButton}
+              <div className={styles.deleteSlot}>{deleteButton}</div>
+            </div>
+          ) : (
+            deleteButton
+          )
+        }
+      >
+        {job.fieldName}
+      </PageTitle>
       {inProgress && advance?.blocked ? (
         <div className={styles.alert}>
           <CompletionBlockedAlert detailId={blockedReasonId} />
@@ -94,13 +105,14 @@ export function JobDetail({ job }: { job: JobDto }) {
           <DetailRow label="Wind">{job.windMph === null ? "Not set" : `${job.windMph} mph`}</DetailRow>
         </DetailList>
       </div>
-      {hasActions && !isDesktop ? (
-        <BottomActionBar stacked>
+      {hasBar ? (
+        <BottomActionBar split>
+          {editButton}
           {advanceButton}
-          {editButton ? <div className={styles.barRow}>{editButton}</div> : null}
         </BottomActionBar>
       ) : null}
       {advancing ? <AdvanceJobModal job={job} onClose={() => setAdvancing(false)} /> : null}
+      {deleting ? <DeleteJobModal job={job} onClose={() => setDeleting(false)} /> : null}
     </div>
   );
 }

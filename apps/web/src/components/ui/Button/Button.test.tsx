@@ -17,7 +17,7 @@ describe("Button", () => {
     expect(screen.getByRole("button", { name: "Send" })).toHaveAttribute("type", "submit");
   });
 
-  it.each(["primary", "secondary", "danger"] as const)("renders the %s variant", (variant) => {
+  it.each(["primary", "secondary", "destructive"] as const)("renders the %s variant", (variant) => {
     render(<Button variant={variant}>Go</Button>);
     expect(screen.getByRole("button", { name: "Go" })).toHaveClass(variant);
   });

@@ -9,6 +9,7 @@ export { DetailRow, DetailList } from "./DetailRow";
 export { StatusStep, StatusSteps, type StepState } from "./StatusStep";
 export { WindAlert, CompletionBlockedAlert, WindMissingAlert } from "./WindAlert";
 export { AdvanceJobModal } from "./AdvanceJobModal";
+export { DeleteJobModal } from "./DeleteJobModal";
 export { JobListLoading, JobListError, JobListEmpty, JobListNoMatches } from "./JobListStates";
 export { WindBadge } from "./WindBadge";
 export { JobForm, type JobFormProps } from "./JobForm";

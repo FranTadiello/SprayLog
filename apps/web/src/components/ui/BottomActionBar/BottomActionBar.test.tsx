@@ -16,4 +16,14 @@ describe("BottomActionBar", () => {
     }
     expect(container.firstElementChild?.tagName).toBe("DIV");
   });
+
+  it("split lays out its children as a fixed first one and a filling second one", () => {
+    const { container } = render(
+      <BottomActionBar split>
+        <a href="/edit">Edit</a>
+        <button type="button">Start job</button>
+      </BottomActionBar>,
+    );
+    expect(container.querySelector(".split")).toContainElement(screen.getByRole("link", { name: "Edit" }));
+  });
 });

@@ -12,18 +12,9 @@
   }
 }
 
-/* The title, and (from 1024px) the action block at the top right on the same row. */
+/* The title row (PageTitle with its action) spans the grid; from 1024px the action is the button group. */
 .heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-lg);
   min-width: 0;
-}
-
-.heading > h1 {
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 .topActions {
@@ -33,18 +24,15 @@
   gap: var(--space-md);
 }
 
-.topActions > * {
+.topActions > :is(button, a) {
   min-width: 160px;
 }
 
-/* Second row of the stacked bottom bar (Edit, and later Delete side by side). */
-.barRow {
-  display: flex;
-  gap: var(--space-md);
-}
-
-.barRow > * {
-  flex: 1;
+/* Delete stays visually apart from the routine actions: a rule and extra space before it. */
+.deleteSlot {
+  margin-inline-start: var(--space-md);
+  padding-inline-start: calc(var(--space-md) + var(--space-sm));
+  border-inline-start: var(--border-hairline) solid var(--color-border-muted);
 }
 
 .summary {
