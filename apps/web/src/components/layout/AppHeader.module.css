@@ -21,6 +21,7 @@
 }
 
 .back {
+  composes: control from "./headerControl.module.css";
   display: flex;
   align-items: center;
   justify-content: center;

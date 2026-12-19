@@ -1,0 +1,40 @@
+/*
+ * Shared by the header controls (Back, contrast switch): a 56px touch target whose visible hover box is 48px
+ * high (Figma). Hover and pressed look the same: translucent white, plus an outline in high contrast.
+ * The box is a pseudo-element behind the content, so the icon keeps its own colors.
+ */
+.control {
+  position: relative;
+  isolation: isolate;
+  cursor: pointer;
+}
+
+.control::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: var(--space-xs);
+  inset-inline: var(--space-xs);
+  border: var(--border-hover-extra) solid transparent;
+  border-radius: inherit;
+  transition:
+    background-color 100ms,
+    border-color 100ms;
+}
+
+/* Full-width box (the switch is already as wide as its visible box; only the height is inset). */
+.wide::before {
+  inset-inline: 0;
+}
+
+@media (hover: hover) {
+  .control:hover::before {
+    background: var(--color-bg-header-hover);
+    border-color: var(--color-border-inverse);
+  }
+}
+
+.control:active::before {
+  background: var(--color-bg-header-hover);
+  border-color: var(--color-border-inverse);
+}

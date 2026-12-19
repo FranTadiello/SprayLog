@@ -14,6 +14,10 @@
   text-align: center;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color 100ms,
+    border-color 100ms,
+    color 100ms;
 }
 
 .button:focus-visible {
@@ -26,8 +30,16 @@
   color: var(--color-text-on-brand);
 }
 
-.primary:active {
+@media (hover: hover) {
+  .primary:hover:not(:disabled) {
+    background: var(--color-brand-hover);
+    border-width: var(--border-hover);
+  }
+}
+
+.primary:active:not(:disabled) {
   background: var(--color-brand-pressed);
+  border-width: var(--border-hover);
 }
 
 .secondary {
@@ -36,8 +48,16 @@
   color: var(--color-text-primary);
 }
 
-.secondary:active {
+@media (hover: hover) {
+  .secondary:hover:not(:disabled) {
+    background: var(--color-bg-hover);
+    border-width: var(--border-hover);
+  }
+}
+
+.secondary:active:not(:disabled) {
   background: var(--color-bg-muted);
+  border-width: var(--border-hover);
 }
 
 /* Figma "Delete job": solid red with white text, only for confirming a destructive action. */
@@ -47,8 +67,18 @@
   color: var(--color-text-inverse);
 }
 
-.destructive:active {
+@media (hover: hover) {
+  .destructive:hover:not(:disabled) {
+    background: var(--color-bg-danger-solid-hover);
+    /* A darker edge keeps the 5px high-contrast border visible against the red fill. */
+    border-color: var(--color-error-text);
+    border-width: var(--border-hover);
+  }
+}
+
+.destructive:active:not(:disabled) {
   background: var(--color-error-text);
+  border-width: var(--border-hover);
 }
 
 /* Disabled: dashed border + muted text, never color alone. */

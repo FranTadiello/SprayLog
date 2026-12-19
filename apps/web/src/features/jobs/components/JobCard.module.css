@@ -12,8 +12,22 @@
   text-decoration: none;
 }
 
-.card:hover {
-  border-color: var(--color-border-default);
+/* Hover and pressed: a wider, darker border (5px in high contrast) and a distinct fill. The padding gives back
+   the extra border width, so the content does not move. */
+@media (hover: hover) {
+  .card:hover {
+    padding: calc(var(--space-md) - (var(--border-hover) - var(--border-hairline)));
+    background: var(--color-bg-card-hover);
+    border-width: var(--border-hover);
+    border-color: var(--color-border-hover);
+  }
+}
+
+.card:active {
+  padding: calc(var(--space-md) - (var(--border-hover) - var(--border-hairline)));
+  background: var(--color-bg-card-hover);
+  border-width: var(--border-hover);
+  border-color: var(--color-border-hover);
 }
 
 .card:focus-visible {
