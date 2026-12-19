@@ -12,3 +12,4 @@ export { JobListLoading, JobListError, JobListEmpty, JobListNoMatches } from "./
 export { WindBadge } from "./WindBadge";
 export { JobForm, type JobFormProps } from "./JobForm";
 export { TankSizeField } from "./TankSizeField";
+export { JobFormSkeleton } from "./JobFormSkeleton";

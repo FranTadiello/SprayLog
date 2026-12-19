@@ -25,11 +25,6 @@ describe("routing and pages", () => {
     await waitFor(() => expect(document.title).toBe(title));
   });
 
-  it("/jobs/42/edit is still a placeholder", () => {
-    renderApp(routes, "/jobs/42/edit");
-    expect(screen.getByText("Coming soon")).toBeInTheDocument();
-  });
-
   it("/jobs/new is not captured by /jobs/:id", () => {
     renderApp(routes, "/jobs/new");
     expect(screen.queryByRole("heading", { name: "Job details" })).not.toBeInTheDocument();

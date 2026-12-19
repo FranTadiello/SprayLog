@@ -53,7 +53,7 @@ export function field(key: FormFieldKey): HTMLInputElement | HTMLSelectElement {
 }
 
 export const tankSizeInput = () => screen.getByRole("textbox", { name: "Tank size (set by drone model)" });
-export const saveButton = () => screen.getByRole("button", { name: /^(Save job|Saving…)$/ });
+export const saveButton = () => screen.getByRole("button", { name: /^(Save job|Save changes|Saving…)$/ });
 export const cancelLink = () => screen.getByRole("link", { name: "Cancel" });
 
 /** A valid form as the user would type it (drone by its visible name, crop by its name). */
