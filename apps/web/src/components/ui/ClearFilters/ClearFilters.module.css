@@ -14,6 +14,24 @@
   font-weight: var(--type-weight-label);
   letter-spacing: var(--type-letter-spacing);
   cursor: pointer;
+  transition:
+    background-color 100ms,
+    color 100ms;
+}
+
+/* Hover and pressed: light fill and darker link color; in high contrast also a 5px frame (inset, no shift). */
+@media (hover: hover) {
+  .button:hover {
+    background: var(--color-bg-hover);
+    box-shadow: inset 0 0 0 var(--border-hover-icon) var(--color-text-link-hover);
+    color: var(--color-text-link-hover);
+  }
+}
+
+.button:active {
+  background: var(--color-bg-hover);
+  box-shadow: inset 0 0 0 var(--border-hover-icon) var(--color-text-link-hover);
+  color: var(--color-text-link-hover);
 }
 
 .text {

@@ -2,6 +2,7 @@ import { useId, type InputHTMLAttributes, type Ref } from "react";
 import a11y from "@/styles/a11y.module.css";
 import { Icon } from "../Icon";
 import styles from "./SearchField.module.css";
+import { cx } from "@/lib/cx";
 
 export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "id"> {
   /** Accessible label (visually hidden; the placeholder is the visible hint, as in Figma). */
@@ -13,7 +14,7 @@ export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElem
 export function SearchField({ label, className, ref, ...rest }: SearchFieldProps) {
   const id = useId();
   return (
-    <div className={[styles.field, className].filter(Boolean).join(" ")}>
+    <div className={cx(styles.field, className)}>
       <label htmlFor={id} className={a11y.visuallyHidden}>
         {label}
       </label>

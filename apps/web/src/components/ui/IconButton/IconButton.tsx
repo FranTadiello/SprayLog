@@ -1,6 +1,7 @@
 import type { ButtonHTMLAttributes } from "react";
 import { Icon, type IconName } from "../Icon";
 import styles from "./IconButton.module.css";
+import { cx } from "@/lib/cx";
 
 interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "aria-label"> {
   icon: IconName;
@@ -14,7 +15,7 @@ interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
  */
 export function IconButton({ icon, label, className, type = "button", ...rest }: IconButtonProps) {
   return (
-    <button type={type} aria-label={label} className={[styles.button, className].filter(Boolean).join(" ")} {...rest}>
+    <button type={type} aria-label={label} className={cx(styles.button, className)} {...rest}>
       <Icon name={icon} />
     </button>
   );

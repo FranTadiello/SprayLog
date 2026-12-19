@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { JobDto } from "@/api";
-import { countByStatus, filterJobs, formatScheduledDate, isJobStatus, pluralizeJobs, sortJobs, STATUS_LABELS } from ".";
+import { countByStatus, filterJobs, formatScheduledDate, pluralizeJobs, sortJobs } from ".";
 
 function job(overrides: Partial<JobDto>): JobDto {
   return {
@@ -111,14 +111,5 @@ describe("pluralizeJobs", () => {
     expect(pluralizeJobs(0)).toBe("0 jobs");
     expect(pluralizeJobs(1)).toBe("1 job");
     expect(pluralizeJobs(12)).toBe("12 jobs");
-  });
-});
-
-describe("status helpers", () => {
-  it("labels every status and validates values", () => {
-    expect(STATUS_LABELS).toEqual({ PLANNED: "Planned", IN_PROGRESS: "In Progress", COMPLETED: "Completed" });
-    expect(isJobStatus("IN_PROGRESS")).toBe(true);
-    expect(isJobStatus("ALL")).toBe(false);
-    expect(isJobStatus(null)).toBe(false);
   });
 });

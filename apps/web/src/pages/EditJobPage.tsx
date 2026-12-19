@@ -2,10 +2,20 @@ import { canEdit } from "@spraylog/shared";
 import { useNavigate, useParams } from "react-router-dom";
 import type { JobDto } from "@/api";
 import { Button, EmptyState, PageTitle, useToast } from "@/components/ui";
-import { JobDetailError, JobDetailNotFound, JobForm, JobFormSkeleton } from "@/features/jobs";
-import { useJob, useSaveFlow, useUpdateJob } from "@/features/jobs/hooks";
-import { buildUpdateInput, isNotFoundError, jobToFormValues, parseJobId } from "@/features/jobs/utils";
-import { usePageTitle } from "@/hooks";
+import {
+  buildUpdateInput,
+  isNotFoundError,
+  JobDetailError,
+  JobDetailNotFound,
+  JobForm,
+  JobFormSkeleton,
+  jobToFormValues,
+  parseJobId,
+  useJob,
+  useSaveFlow,
+  useUpdateJob,
+} from "@/features/jobs";
+import { useBackTarget, usePageTitle } from "@/hooks";
 import styles from "./JobFormPage.module.css";
 
 export function EditJobPage() {
@@ -67,7 +77,9 @@ function EditForm({ job }: { job: JobDto }) {
   const { showToast } = useToast();
   const updateJob = useUpdateJob(job.id);
   const { save, saveError } = useSaveFlow();
-  const detailPath = `/jobs/${job.id}`;
+  // The job screen keeps the list address it was opened from, so its Back still returns to the filtered list.
+  const back = useBackTarget() ?? { to: `/jobs/${job.id}` };
+  const toJob = () => void navigate(back.to, { replace: true, ...(back.state ? { state: back.state } : {}) });
 
   return (
     <div className={styles.page}>
@@ -76,7 +88,6 @@ function EditForm({ job }: { job: JobDto }) {
         mode="edit"
         defaultValues={jobToFormValues(job)}
         submitLabel="Save changes"
-        cancelTo={detailPath}
         submitting={updateJob.isPending}
         serverErrors={saveError?.fieldErrors}
         formError={saveError?.formError}
@@ -84,13 +95,13 @@ function EditForm({ job }: { job: JobDto }) {
           const changes = buildUpdateInput(job, input);
           // Nothing changed: there is nothing to save, so go back to the job without a request or a toast.
           if (Object.keys(changes).length === 0) {
-            void navigate(detailPath);
+            toJob();
             return;
           }
           save(
             (callbacks) => updateJob.mutate(changes, callbacks),
             () => {
-              void navigate(detailPath);
+              toJob();
               showToast("Job updated");
             },
           );

@@ -1,5 +1,5 @@
 export { Icon, type IconName, type IconProps } from "./Icon";
-export { PageTitle } from "./PageTitle/PageTitle";
+export { PageTitle } from "./PageTitle";
 export { IconButton } from "./IconButton";
 export { Button, type ButtonProps, type ButtonLinkProps, type ButtonVariant } from "./Button";
 export { StatusBadge } from "./StatusBadge";
@@ -8,6 +8,7 @@ export { FilterSelect, type FilterSelectProps, type FilterSelectOption } from ".
 export { ClearFilters } from "./ClearFilters";
 export { EmptyState, type EmptyStateProps, type EmptyStateKind } from "./EmptyState";
 export { JobCardSkeleton } from "./JobCardSkeleton";
+export { LoadingRegion, type LoadingRegionProps } from "./LoadingRegion";
 export { BottomActionBar } from "./BottomActionBar";
 export { ConfirmModal, type ConfirmModalProps } from "./ConfirmModal";
 export {

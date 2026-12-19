@@ -1,6 +1,7 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 import { Link, type LinkProps } from "react-router-dom";
 import styles from "./Button.module.css";
+import { cx } from "@/lib/cx";
 
 /** `destructive` is the solid red confirm button inside a danger modal. */
 export type ButtonVariant = "primary" | "secondary" | "destructive";
@@ -12,13 +13,11 @@ interface CommonProps {
 }
 
 export type ButtonProps = CommonProps & { to?: undefined } & ButtonHTMLAttributes<HTMLButtonElement>;
-export type ButtonLinkProps = CommonProps & { to: LinkProps["to"] } & Omit<
-    AnchorHTMLAttributes<HTMLAnchorElement>,
-    "href"
-  >;
+export type ButtonLinkProps = CommonProps & { to: LinkProps["to"] } & Pick<LinkProps, "replace" | "state"> &
+  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">;
 
 function classes(variant: ButtonVariant, className?: string) {
-  return [styles.button, styles[variant], className].filter(Boolean).join(" ");
+  return cx(styles.button, styles[variant], className);
 }
 
 /**

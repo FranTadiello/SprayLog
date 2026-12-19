@@ -19,6 +19,32 @@
   color: var(--color-info-fg);
 }
 
+/* Hover and pressed: a distinct fill and, in high contrast, a wider border. The extra width is an inset shadow,
+   so the box and the text inside it do not move. */
+@media (hover: hover) {
+  .box:hover {
+    background: var(--color-bg-hover);
+    box-shadow: inset 0 0 0 calc(var(--border-hover) - var(--border-default)) var(--color-border-default);
+  }
+
+  .active:hover {
+    background: var(--color-bg-info-hover);
+    box-shadow: inset 0 0 0 calc(max(var(--border-strong), var(--border-hover)) - var(--border-strong))
+      var(--color-info-fg);
+  }
+}
+
+.box:active {
+  background: var(--color-bg-hover);
+  box-shadow: inset 0 0 0 calc(var(--border-hover) - var(--border-default)) var(--color-border-default);
+}
+
+.active:active {
+  background: var(--color-bg-info-hover);
+  box-shadow: inset 0 0 0 calc(max(var(--border-strong), var(--border-hover)) - var(--border-strong))
+    var(--color-info-fg);
+}
+
 .label {
   position: absolute;
   top: var(--space-xs);

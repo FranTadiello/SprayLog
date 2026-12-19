@@ -2,8 +2,10 @@ import { JOB_STATUSES, type JobStatus } from "@spraylog/shared";
 import type { ReactNode, Ref } from "react";
 import { FilterSelect, SearchField, type FilterSelectOption } from "@/components/ui";
 import type { JobListFilterState as Filters } from "../hooks";
-import { isJobStatus, STATUS_LABELS, isSortDirection, type StatusCounts } from "../utils";
+import { isJobStatus, STATUS_LABELS } from "@/lib/statusLabels";
+import { isSortDirection, type StatusCounts } from "../utils";
 import styles from "./JobListFilters.module.css";
+import { cx } from "@/lib/cx";
 
 const ALL = "ALL";
 
@@ -32,7 +34,7 @@ export function JobListFilters({ filters, counts, searchRef, action }: JobListFi
   ];
 
   return (
-    <div role="search" aria-label="Filter jobs" className={[styles.toolbar, action ? styles.withAction : ""].join(" ")}>
+    <div role="search" aria-label="Filter jobs" className={cx(styles.toolbar, action ? styles.withAction : undefined)}>
       <SearchField
         {...(searchRef ? { ref: searchRef } : {})}
         label="Search jobs"

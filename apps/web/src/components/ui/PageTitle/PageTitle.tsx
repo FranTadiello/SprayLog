@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import a11y from "@/styles/a11y.module.css";
 import styles from "./PageTitle.module.css";
+import { cx } from "@/lib/cx";
 
 interface PageTitleProps {
   children: ReactNode;
@@ -16,7 +17,7 @@ export function PageTitle({ children, visuallyHidden = false, action, className 
   const title = <h1 className={visuallyHidden ? a11y.visuallyHidden : styles.title}>{children}</h1>;
   if (!action) return title;
   return (
-    <div className={[styles.row, className].filter(Boolean).join(" ")}>
+    <div className={cx(styles.row, className)}>
       {title}
       <div className={styles.action}>{action}</div>
     </div>

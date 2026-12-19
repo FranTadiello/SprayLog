@@ -2,7 +2,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { CreateJobInput } from "@spraylog/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import type { To } from "react-router-dom";
 import {
   BottomActionBar,
   Button,
@@ -13,7 +12,7 @@ import {
   TextField,
   type ErrorSummaryItem,
 } from "@/components/ui";
-import { useMediaQuery } from "@/hooks";
+import { useBackTarget, useMediaQuery } from "@/hooks";
 import { mediaQueries } from "@/styles/breakpoints";
 import { useCrops, useDroneModels } from "../hooks";
 import {
@@ -39,8 +38,6 @@ export interface JobFormProps {
   serverErrors?: readonly ServerFieldError[] | undefined;
   /** A message that belongs to no field (network failure, 5xx, 409); shown in the Error Summary. */
   formError?: string | undefined;
-  /** Where Cancel goes. */
-  cancelTo?: To;
 }
 
 const fieldId = (name: JobFormField) => `job-form-${name}`;
@@ -62,11 +59,12 @@ export function JobForm({
   submitLabel = "Save job",
   serverErrors,
   formError,
-  cancelTo = "/",
 }: JobFormProps) {
   const crops = useCrops();
   const droneModels = useDroneModels();
   const isDesktop = useMediaQuery(mediaQueries.desktop);
+  // Cancel is the header Back: the parent screen (the job when editing, the list otherwise), replacing the form.
+  const back = useBackTarget() ?? { to: "/" };
 
   const resolver = useMemo(() => zodResolver(createJobFormSchema({ clearEmptyWind: mode === "edit" })), [mode]);
   const {
@@ -153,7 +151,7 @@ export function JobForm({
 
   const actions = (
     <>
-      <Button variant="secondary" to={cancelTo}>
+      <Button variant="secondary" to={back.to} state={back.state} replace>
         Cancel
       </Button>
       <Button type="submit" disabled={submitting} aria-disabled={submitting || undefined}>

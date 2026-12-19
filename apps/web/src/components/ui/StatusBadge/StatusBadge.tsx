@@ -1,6 +1,7 @@
 import type { JobStatus } from "@spraylog/shared";
-import { STATUS_LABELS } from "@/features/jobs/utils/statusLabels";
+import { STATUS_LABELS } from "@/lib/statusLabels";
 import styles from "./StatusBadge.module.css";
+import { cx } from "@/lib/cx";
 
 const STATUS_CLASS: Record<JobStatus, string> = {
   PLANNED: "planned",
@@ -24,7 +25,7 @@ function StatusMark({ status }: { status: JobStatus }) {
 /** Figma "Status Badge": icon + word + fill (hollow / filled / solid), readable without color. */
 export function StatusBadge({ status }: { status: JobStatus }) {
   return (
-    <span className={[styles.badge, styles[STATUS_CLASS[status]]].filter(Boolean).join(" ")}>
+    <span className={cx(styles.badge, styles[STATUS_CLASS[status]])}>
       <StatusMark status={status} />
       {STATUS_LABELS[status]}
     </span>

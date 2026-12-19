@@ -102,6 +102,10 @@ describe("JobDetailPage: states", () => {
     renderApp(routes, `/jobs/${JOB_ID}`);
     expect(screen.getByRole("status")).toHaveTextContent("Loading job…");
     expect(document.title).toBe("Job · SprayLog");
+    // Gray blocks only: the heading stays for assistive tech but nothing readable is painted.
+    expect(screen.getByRole("heading", { level: 1, name: "Job details" })).toHaveClass(/visuallyHidden/);
+    const painted = screen.getByRole("main").textContent?.replace("Loading job…", "").replace("Job details", "");
+    expect(painted).toBe("");
     expect(screen.queryByRole("definition")).not.toBeInTheDocument();
 
     pending.resolve(jsonResponse(planned()));

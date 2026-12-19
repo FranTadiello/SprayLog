@@ -19,6 +19,8 @@ declare module "vitest" {
 beforeEach(() => {
   window.localStorage.clear();
   delete document.documentElement.dataset.theme;
+  // jsdom does not implement scrolling; pages scroll to the top on navigation.
+  vi.stubGlobal("scrollTo", vi.fn());
   vi.stubGlobal(
     "matchMedia",
     vi.fn().mockImplementation((query: string) => ({

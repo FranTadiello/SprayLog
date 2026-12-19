@@ -58,6 +58,48 @@ describe("design token contract", () => {
     }
   });
 
+  it("the hover tokens that change in high contrast are overridden there", () => {
+    for (const name of [
+      "--color-bg-hover",
+      "--color-bg-header-hover",
+      "--color-bg-danger-solid-hover",
+      "--color-bg-card-hover",
+      "--color-text-link-hover",
+      "--color-border-hover",
+      "--border-hover",
+      "--border-hover-extra",
+    ]) {
+      expect(rootNames, name).toContain(name);
+      expect(contrastNames, name).toContain(name);
+    }
+  });
+
+  it("every :hover rule sits inside @media (hover: hover), so touch screens never get a stuck hover", () => {
+    const bare: string[] = [];
+    for (const [path, css] of consumers) {
+      const source = css.replace(/\/\*[\s\S]*?\*\//g, "");
+      // Drop each `@media (hover: hover) { ... }` block (braces balanced), then no `:hover` may remain.
+      let rest = "";
+      for (let i = 0; i < source.length;) {
+        const start = source.indexOf("@media (hover: hover)", i);
+        if (start === -1) {
+          rest += source.slice(i);
+          break;
+        }
+        rest += source.slice(i, start);
+        let depth = 0;
+        let end = source.indexOf("{", start);
+        for (; end < source.length; end++) {
+          if (source[end] === "{") depth++;
+          else if (source[end] === "}" && --depth === 0) break;
+        }
+        i = end + 1;
+      }
+      if (/:hover/.test(rest)) bare.push(path);
+    }
+    expect(bare).toEqual([]);
+  });
+
   it("every var(--x) used by components and base.css is defined on :root", () => {
     const undefinedUses: string[] = [];
     for (const [path, css] of consumers) {

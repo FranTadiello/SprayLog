@@ -16,10 +16,12 @@
 .left {
   display: flex;
   align-items: center;
-  gap: var(--space-md);
+  /* Figma: 48px back box + 6px + brand. The 56px target adds 4px per side, so the visible gap is 4px + 2px. */
+  gap: 2px;
 }
 
 .back {
+  composes: control from "./headerControl.module.css";
   display: flex;
   align-items: center;
   justify-content: center;
@@ -27,8 +29,12 @@
   height: var(--size-touch-min);
   background: transparent;
   color: var(--color-text-inverse);
-  border: var(--border-hairline) solid var(--color-border-inverse);
+  padding: 0;
+  border: 0;
   border-radius: var(--radius-md);
+  /* The 48px visual box (Figma) sits centered in the 56px target; pull the extra 4px into the container padding
+     so the arrow stays where the design puts it. */
+  margin-inline-start: -4px;
 }
 
 .brand {

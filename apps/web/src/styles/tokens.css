@@ -29,6 +29,15 @@
   --color-brand: #8bc640;
   --color-brand-border: #79ae35;
   --color-brand-pressed: #79ae35;
+  /* Desktop hover (Figma "Desktop – Hover states"); always lighter than pressed. */
+  --color-brand-hover: #82ba3a;
+  --color-bg-hover: #eef1f2;
+  --color-bg-card-hover: #f7f7f7;
+  --color-bg-info-hover: #cfe3f5;
+  --color-text-link-hover: #14261c;
+  --color-border-hover: #0d1a13;
+  /* Translucent white over the green header (Back and the contrast switch). */
+  --color-bg-header-hover: rgb(255 255 255 / 0.16);
   --color-text-primary: #0d1a13;
   --color-text-muted: #3e4c54;
   --color-text-disabled: #53646e;
@@ -44,6 +53,8 @@
   --color-error-bg: #fdecea;
   --color-error-text: #7a1a12;
   --color-bg-danger-hover: #fef5f4;
+  /* Solid red confirm button: darker than the base, lighter than pressed. */
+  --color-bg-danger-solid-hover: #9a2016;
   --color-warning-fg: #b25e00;
   --color-warning-bg: #fff4d6;
   --color-warning-text: #5c3300;
@@ -76,6 +87,10 @@
   /* Icon buttons: hover and pressed only add a border in high contrast. */
   --border-hover-icon: 0px;
   --border-pressed-icon: 0px;
+  /* Hovered buttons: same border width, 5px in high contrast so the state never relies on color alone. */
+  --border-hover: 2px;
+  /* Header controls (Back, contrast switch): outline on hover, high contrast only. */
+  --border-hover-extra: 0px;
 
   /* Sizes */
   --size-touch-min: 56px;
@@ -126,6 +141,13 @@
   --color-success-bg: #ffffff;
   --color-error-bg: #ffffff;
   --color-bg-danger-hover: #fdecea;
+  /* High contrast keeps the base red; the 5px hover border carries the change. */
+  --color-bg-danger-solid-hover: #b42318;
+  --color-bg-hover: #e4e7e9;
+  --color-bg-card-hover: #e4e7e9;
+  --color-text-link-hover: #000000;
+  --color-border-hover: #000000;
+  --color-bg-header-hover: rgb(255 255 255 / 0.24);
 
   --type-size-body: 19px;
   --type-line-body: 26px;
@@ -144,4 +166,6 @@
   --border-default: 3px;
   --border-hover-icon: 5px;
   --border-pressed-icon: 3px;
+  --border-hover: 5px;
+  --border-hover-extra: 3px;
 }
