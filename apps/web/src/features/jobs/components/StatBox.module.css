@@ -1,0 +1,27 @@
+.box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  padding: var(--space-md);
+  background: var(--color-bg-surface);
+  border: var(--border-hairline) solid var(--color-border-muted);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.label,
+.unit {
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-caption);
+  letter-spacing: var(--type-letter-spacing);
+}
+
+.value {
+  font-size: var(--type-size-number);
+  line-height: var(--type-line-number);
+  font-weight: var(--type-weight-number);
+}

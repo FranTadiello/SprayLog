@@ -19,6 +19,8 @@ export interface ApiHandlers {
   crops: () => Reply;
   droneModels: () => Reply;
   listJobs: () => Reply;
+  /** Receives the numeric id of GET /api/jobs/:id. */
+  getJob: (id: number) => Reply;
   /** Receives the parsed JSON body of POST /api/jobs. */
   createJob: (body: Record<string, unknown>) => Reply;
 }
@@ -51,6 +53,10 @@ export function stubApi(overrides: Partial<ApiHandlers> = {}) {
     crops: () => jsonResponse(CROPS_FIXTURE),
     droneModels: () => jsonResponse(DRONES_FIXTURE),
     listJobs: () => jsonResponse([...sampleJobs(), ...created]),
+    getJob: (id) => {
+      const job = [...sampleJobs(), ...created].find((candidate) => candidate.id === id);
+      return job ? jsonResponse(job) : errorResponse(404, { code: "NOT_FOUND", message: "Job not found" });
+    },
     createJob: (body) => {
       const job = makeJob({ id: 100 + created.length, ...(body as Partial<JobDto>) });
       created.push(job);
@@ -65,6 +71,8 @@ export function stubApi(overrides: Partial<ApiHandlers> = {}) {
     if (method === "GET" && path === "/api/crops") return handlers.crops();
     if (method === "GET" && path === "/api/drone-models") return handlers.droneModels();
     if (method === "GET" && path === "/api/jobs") return handlers.listJobs();
+    const jobById = method === "GET" ? /^\/api\/jobs\/(\d+)$/.exec(path ?? "") : null;
+    if (jobById) return handlers.getJob(Number(jobById[1]));
     if (method === "POST" && path === "/api/jobs") {
       return handlers.createJob(JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>);
     }

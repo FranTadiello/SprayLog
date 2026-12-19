@@ -1,0 +1,97 @@
+.steps {
+  display: flex;
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * Arrow tile: an outer clipped layer paints the outline, an inner one (inset by the hairline) paints
+ * the fill. Tips are 14px deep; tiles overlap by 10px so each tip sits in the next tile's notch.
+ */
+.step {
+  --tip: 14px;
+  --outline: var(--color-border-muted);
+  --fill: var(--color-bg-surface);
+  --ink: var(--color-text-muted);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 60px;
+  margin-right: -10px;
+  padding: var(--space-xs) var(--space-md);
+  color: var(--ink);
+  text-align: center;
+}
+
+.step::before,
+.step::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  clip-path: var(--shape);
+}
+
+.step::before {
+  inset: 0;
+  background: var(--outline);
+}
+
+.step::after {
+  inset: var(--border-hairline);
+  background: var(--fill);
+}
+
+.first {
+  --shape: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%);
+  padding-left: var(--space-sm);
+}
+
+.middle {
+  --shape: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%, var(--tip) 50%);
+}
+
+.last {
+  --shape: polygon(0 0, 100% 0, 100% 100%, 0 100%, var(--tip) 50%);
+  margin-right: 0;
+  padding-right: var(--space-sm);
+}
+
+.done {
+  --outline: var(--color-success-fg);
+  --fill: var(--color-success-bg);
+  --ink: var(--color-success-text);
+}
+
+.current {
+  --outline: var(--color-info-fg);
+  --fill: var(--color-info-fg);
+  --ink: var(--color-text-inverse);
+}
+
+.marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+}
+
+.check {
+  color: var(--color-success-fg);
+}
+
+.label {
+  max-width: 100%;
+  font-size: var(--type-size-caption);
+  line-height: var(--type-line-caption);
+  font-weight: var(--type-weight-label);
+  letter-spacing: var(--type-letter-spacing);
+  overflow-wrap: break-word;
+}
