@@ -23,6 +23,8 @@ export interface ApiHandlers {
   getJob: (id: number) => Reply;
   /** Receives the parsed JSON body of POST /api/jobs. */
   createJob: (body: Record<string, unknown>) => Reply;
+  /** Receives the numeric id and the parsed JSON body of PATCH /api/jobs/:id. */
+  updateJob: (id: number, body: Record<string, unknown>) => Reply;
 }
 
 export interface PostedJob {
@@ -62,6 +64,12 @@ export function stubApi(overrides: Partial<ApiHandlers> = {}) {
       created.push(job);
       return jsonResponse(job, 201);
     },
+    updateJob: (id, body) => {
+      const job = [...sampleJobs(), ...created].find((candidate) => candidate.id === id);
+      return job
+        ? jsonResponse({ ...job, ...body })
+        : errorResponse(404, { code: "NOT_FOUND", message: "Job not found" });
+    },
     ...overrides,
   };
 
@@ -75,6 +83,13 @@ export function stubApi(overrides: Partial<ApiHandlers> = {}) {
     if (jobById) return handlers.getJob(Number(jobById[1]));
     if (method === "POST" && path === "/api/jobs") {
       return handlers.createJob(JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>);
+    }
+    const patchById = method === "PATCH" ? /^\/api\/jobs\/(\d+)$/.exec(path ?? "") : null;
+    if (patchById) {
+      return handlers.updateJob(
+        Number(patchById[1]),
+        JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>,
+      );
     }
     throw new Error(`Unexpected request in test: ${method} ${url}`);
   });
@@ -94,6 +109,15 @@ export function stubApi(overrides: Partial<ApiHandlers> = {}) {
         init: init ?? {},
         body: JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>,
       })),
+    /** Every PATCH /api/jobs/:id so far, with its parsed body. */
+    patches: (): PostedJob[] =>
+      fetchMock.mock.calls
+        .filter(([url, init]) => init?.method === "PATCH" && /^\/api\/jobs\/\d+$/.test(url.split("?")[0] ?? ""))
+        .map(([url, init]) => ({
+          url,
+          init: init ?? {},
+          body: JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>,
+        })),
     count: (method: string, path: string) => calls(method, path).length,
   };
 }

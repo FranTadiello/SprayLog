@@ -7,3 +7,4 @@ export { parseJobId } from "./parseJobId";
 export { isNotFoundError } from "./isNotFoundError";
 export * from "./jobForm";
 export * from "./saveErrors";
+export * from "./jobUpdate";

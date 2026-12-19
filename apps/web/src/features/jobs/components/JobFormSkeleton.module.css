@@ -1,0 +1,21 @@
+.skeleton {
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+/* Same grid as the form, so the placeholder does not jump when the real fields arrive. */
+.field {
+  display: block;
+  height: 84px;
+  background: var(--color-border-muted);
+  border-radius: var(--radius-md);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
