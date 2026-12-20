@@ -1,10 +1,11 @@
-# CI for SprayLog: on every pull request to main (and on pushes to main) three
+# CI for SprayLog: on every pull request to main (and on pushes to main) four
 # independent jobs run in parallel:
 #   - api-and-shared: typecheck + full test suite of the API and the shared
 #     package, against a real Postgres service container.
 #   - lint: ESLint and Prettier format check (no database needed).
 #   - web: typecheck, tests and production build of the web app.
-# The `e2e` job comes in slice C3.
+#   - e2e: Playwright (Chromium) against the real API and web app, on its own
+#     `spraylog_e2e` database, created by the suite's global setup.
 name: CI
 
 on:
@@ -126,3 +127,60 @@ jobs:
 
       - name: Build
         run: npm run build -w @spraylog/web
+
+  e2e:
+    name: E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          # Throwaway credentials for the service container only.
+          POSTGRES_USER: spraylog
+          POSTGRES_PASSWORD: spraylog_ci
+          POSTGRES_DB: spraylog
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U spraylog -d spraylog"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # The suite's own database is this one plus `_e2e`; its global setup creates, migrates and seeds it.
+      DATABASE_URL: postgresql://spraylog:spraylog_ci@localhost:5432/spraylog
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npm run db:generate -w @spraylog/api
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run E2E tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright report and traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            e2e/playwright-report/
+            e2e/test-results/
+          retention-days: 7
