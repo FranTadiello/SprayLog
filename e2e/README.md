@@ -1,6 +1,6 @@
 # End-to-end tests (Playwright)
 
-Six scenarios drive the real web app against the real API and a dedicated database.
+Eleven tests, in nine files, drive the real web app against the real API and a dedicated database. They cover the main scenarios of the [test plan](../TEST_PLAN.md).
 
 ## Run
 
