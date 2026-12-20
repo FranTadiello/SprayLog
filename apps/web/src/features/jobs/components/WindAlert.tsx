@@ -1,4 +1,4 @@
-import { COMPLETE_BLOCK_WIND_MPH, HIGH_WIND_THRESHOLD_MPH } from "@spraylog/shared";
+import { ADVANCE_BLOCK_WIND_MPH, HIGH_WIND_THRESHOLD_MPH } from "@spraylog/shared";
 import { Icon } from "@/components/ui";
 import styles from "./WindAlert.module.css";
 import { cx } from "@/lib/cx";
@@ -52,7 +52,7 @@ export function CompletionBlockedAlert({ detailId }: { detailId: string }) {
     <AlertBox
       tone="error"
       title="Completion blocked"
-      detail={`Wind is ${COMPLETE_BLOCK_WIND_MPH} mph or more. You cannot mark this job as Completed.`}
+      detail={`Wind is ${ADVANCE_BLOCK_WIND_MPH} mph or more. You cannot mark this job as Completed.`}
       detailId={detailId}
     />
   );

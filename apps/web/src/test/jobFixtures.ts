@@ -21,7 +21,7 @@ export function makeJob(overrides: Partial<JobDto> = {}): JobDto {
     totalGal: 20,
     tankLoads: 2,
     highWind: false,
-    canComplete: false,
+    canAdvance: false,
     // The API sends `alert` exactly when `highWind` is true.
     alert: overrides.highWind ? HIGH_WIND_ALERT : null,
     createdAt: "2026-12-01T00:00:00.000Z",

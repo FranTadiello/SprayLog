@@ -9,32 +9,32 @@ describe("buildJobSummary: seed jobs", () => {
     {
       name: "North 40 (T50, wind not recorded)",
       input: { applicationRate: 2.5, areaAcres: 120, tankGal: tank("T50"), windMph: null },
-      expected: { totalGal: 300, tankLoads: 29, highWind: false, canComplete: false },
+      expected: { totalGal: 300, tankLoads: 29, highWind: false, canAdvance: false },
     },
     {
       name: "River Bottom (T40, wind 6)",
       input: { applicationRate: 3, areaAcres: 85.5, tankGal: tank("T40"), windMph: 6 },
-      expected: { totalGal: 256.5, tankLoads: 25, highWind: false, canComplete: true },
+      expected: { totalGal: 256.5, tankLoads: 25, highWind: false, canAdvance: true },
     },
     {
       name: "Hilltop Pasture (T25, wind 8)",
       input: { applicationRate: 2, areaAcres: 300, tankGal: tank("T25"), windMph: 8 },
-      expected: { totalGal: 600, tankLoads: 114, highWind: false, canComplete: true },
+      expected: { totalGal: 600, tankLoads: 114, highWind: false, canAdvance: true },
     },
     {
-      name: "East Quarter (T50, wind 11.5: high wind but can still complete)",
+      name: "East Quarter (T50, wind 11.5: high wind but can still advance)",
       input: { applicationRate: 2.25, areaAcres: 160, tankGal: tank("T50"), windMph: 11.5 },
-      expected: { totalGal: 360, tankLoads: 35, highWind: true, canComplete: true },
+      expected: { totalGal: 360, tankLoads: 35, highWind: true, canAdvance: true },
     },
     {
       name: "Creek Side (T40, wind 6.5)",
       input: { applicationRate: 4, areaAcres: 52.25, tankGal: tank("T40"), windMph: 6.5 },
-      expected: { totalGal: 209, tankLoads: 20, highWind: false, canComplete: true },
+      expected: { totalGal: 209, tankLoads: 20, highWind: false, canAdvance: true },
     },
     {
-      name: "South Field (T25, wind 12: high wind but can still complete)",
+      name: "South Field (T25, wind 12: high wind but can still advance)",
       input: { applicationRate: 1.5, areaAcres: 240, tankGal: tank("T25"), windMph: 12 },
-      expected: { totalGal: 360, tankLoads: 68, highWind: true, canComplete: true },
+      expected: { totalGal: 360, tankLoads: 68, highWind: true, canAdvance: true },
     },
   ])("$name", ({ input, expected }) => {
     expect(buildJobSummary(input)).toEqual(expected);
@@ -50,12 +50,12 @@ describe("buildJobSummary: wind edge cases", () => {
     [14.99, true, true],
     [15, true, false],
     [15.01, true, false],
-  ])("wind %s -> highWind=%s, canComplete=%s", (windMph, highWind, canComplete) => {
-    expect(buildJobSummary({ ...base, windMph })).toMatchObject({ highWind, canComplete });
+  ])("wind %s -> highWind=%s, canAdvance=%s", (windMph, highWind, canAdvance) => {
+    expect(buildJobSummary({ ...base, windMph })).toMatchObject({ highWind, canAdvance });
   });
 
-  it("treats a missing wind as no alert and not completable", () => {
-    expect(buildJobSummary(base)).toMatchObject({ highWind: false, canComplete: false });
+  it("treats a missing wind as no alert and cannot advance", () => {
+    expect(buildJobSummary(base)).toMatchObject({ highWind: false, canAdvance: false });
   });
 });
 

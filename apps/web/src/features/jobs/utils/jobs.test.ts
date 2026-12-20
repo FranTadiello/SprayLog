@@ -18,7 +18,7 @@ function job(overrides: Partial<JobDto>): JobDto {
     totalGal: 20,
     tankLoads: 2,
     highWind: false,
-    canComplete: false,
+    canAdvance: false,
     alert: null,
     createdAt: "2026-12-01T00:00:00.000Z",
     updatedAt: "2026-12-01T00:00:00.000Z",

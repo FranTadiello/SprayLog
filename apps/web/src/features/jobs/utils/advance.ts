@@ -1,4 +1,4 @@
-import { advanceJobSchema, canCompleteWithWind, COMPLETE_BLOCK_WIND_MPH } from "@spraylog/shared";
+import { advanceJobSchema, canAdvanceWithWind, ADVANCE_BLOCK_WIND_MPH } from "@spraylog/shared";
 import { ApiError, type JobDto } from "@/api";
 import { EMPTY_JOB_FORM_VALUES, formValuesToInput, toFriendlyMessage } from "./jobForm";
 
@@ -13,7 +13,7 @@ export interface AdvanceAction {
 }
 
 /**
- * What the job's next step looks like in the UI, from the DTO flags (`canComplete`, `windMph`); the rules
+ * What the job's next step looks like in the UI, from the DTO flags (`canAdvance`, `windMph`); the rules
  * themselves live in the API and `@spraylog/shared`. `null` once COMPLETED: nothing follows.
  */
 export function describeAdvance(job: JobDto): AdvanceAction | null {
@@ -23,7 +23,7 @@ export function describeAdvance(job: JobDto): AdvanceAction | null {
   return {
     kind: noWind ? "complete-with-wind" : "complete",
     label: "Mark as Completed",
-    blocked: !noWind && !job.canComplete,
+    blocked: !noWind && !job.canAdvance,
   };
 }
 
@@ -43,11 +43,11 @@ export function checkCompletionWind(text: string): WindEntry {
       message: toFriendlyMessage("windMph", issue ?? { code: "custom", message: "" }),
     };
   }
-  if (!canCompleteWithWind(windMph)) {
+  if (!canAdvanceWithWind(windMph)) {
     return {
       ok: false,
       reason: "blocked",
-      message: `Wind is ${COMPLETE_BLOCK_WIND_MPH} mph or more. Cannot complete.`,
+      message: `Wind is ${ADVANCE_BLOCK_WIND_MPH} mph or more. Cannot complete.`,
     };
   }
   return { ok: true, windMph };

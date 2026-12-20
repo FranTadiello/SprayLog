@@ -72,12 +72,12 @@ describe("JobsService.list", () => {
       totalGal: 250,
       tankLoads: 24,
       highWind: true,
-      canComplete: true,
+      canAdvance: true,
       alert: "High wind, drift risk",
       createdAt: "2026-12-01T10:00:00.000Z",
       updatedAt: "2026-12-02T10:00:00.000Z",
     });
-    expect(jobs[1]).toMatchObject({ windMph: null, highWind: false, canComplete: false, alert: null });
+    expect(jobs[1]).toMatchObject({ windMph: null, highWind: false, canAdvance: false, alert: null });
   });
 
   it("preserves the repository order", async () => {

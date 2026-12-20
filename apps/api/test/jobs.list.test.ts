@@ -6,7 +6,7 @@ const EXPECTED_KEYS = [
   "alert",
   "applicationRate",
   "areaAcres",
-  "canComplete",
+  "canAdvance",
   "createdAt",
   "crop",
   "droneModel",
@@ -29,7 +29,7 @@ type Dto = {
   scheduledDate: string;
   windMph: number | null;
   highWind: boolean;
-  canComplete: boolean;
+  canAdvance: boolean;
   alert: string | null;
   totalGal: number;
   tankLoads: number;
@@ -102,7 +102,7 @@ describe("GET /api/jobs", () => {
         totalGal: 30,
         tankLoads: 6,
         highWind: true,
-        canComplete: true,
+        canAdvance: true,
         alert: "High wind, drift risk",
       });
       expect(job!.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
@@ -127,7 +127,7 @@ describe("GET /api/jobs", () => {
       expect(job).toMatchObject({
         windMph: 10,
         highWind: true,
-        canComplete: true,
+        canAdvance: true,
         alert: "High wind, drift risk",
       });
     });
@@ -135,20 +135,20 @@ describe("GET /api/jobs", () => {
     it("does not flag wind 9.99", async () => {
       await createJob(app.prisma, { windMph: 9.99 });
       const [job] = await list();
-      expect(job).toMatchObject({ highWind: false, canComplete: true, alert: null });
+      expect(job).toMatchObject({ highWind: false, canAdvance: true, alert: null });
     });
 
     it("blocks completion at wind 15 but keeps the alert", async () => {
       await createJob(app.prisma, { windMph: 15 });
       const [job] = await list();
-      expect(job).toMatchObject({ highWind: true, canComplete: false });
+      expect(job).toMatchObject({ highWind: true, canAdvance: false });
       expect(job!.alert).toBe("High wind, drift risk");
     });
 
     it("treats null wind as no alert and not completable", async () => {
       await createJob(app.prisma, { windMph: null });
       const [job] = await list();
-      expect(job).toMatchObject({ windMph: null, highWind: false, canComplete: false, alert: null });
+      expect(job).toMatchObject({ windMph: null, highWind: false, canAdvance: false, alert: null });
     });
 
     it("shows alerts for several jobs in the same list", async () => {

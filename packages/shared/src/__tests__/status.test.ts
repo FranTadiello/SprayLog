@@ -26,32 +26,27 @@ describe("canAdvance: all 9 from/to pairs", () => {
 });
 
 describe("assertCanAdvance", () => {
-  it("allows PLANNED -> IN_PROGRESS with or without wind", () => {
-    expect(() => assertCanAdvance({ status: "PLANNED" }, "IN_PROGRESS")).not.toThrow();
-    expect(() => assertCanAdvance({ status: "PLANNED" }, "IN_PROGRESS", null)).not.toThrow();
-    expect(() => assertCanAdvance({ status: "PLANNED" }, "IN_PROGRESS", 30)).not.toThrow();
-  });
+  const steps = [
+    ["PLANNED", "IN_PROGRESS"],
+    ["IN_PROGRESS", "COMPLETED"],
+  ] as const;
 
-  it("allows IN_PROGRESS -> COMPLETED with wind below 15", () => {
-    expect(() => assertCanAdvance({ status: "IN_PROGRESS" }, "COMPLETED", 0)).not.toThrow();
-    expect(() => assertCanAdvance({ status: "IN_PROGRESS" }, "COMPLETED", 12)).not.toThrow();
-    expect(() => assertCanAdvance({ status: "IN_PROGRESS" }, "COMPLETED", 14.99)).not.toThrow();
-  });
+  describe.each(steps)("%s -> %s needs a recorded wind below 15 mph", (from, to) => {
+    it.each([0, 12, 14.9])("allows wind %s (0 counts as recorded)", (wind) => {
+      expect(() => assertCanAdvance({ status: from }, to, wind)).not.toThrow();
+    });
 
-  it.each([undefined, null])("requires wind to complete (wind = %s)", (wind) => {
-    expect(() => assertCanAdvance({ status: "IN_PROGRESS" }, "COMPLETED", wind)).toThrow(WindRequiredError);
-  });
+    it.each([undefined, null])("requires wind (wind = %s)", (wind) => {
+      expect(() => assertCanAdvance({ status: from }, to, wind)).toThrow(WindRequiredError);
+    });
 
-  it("requires wind to complete when the argument is omitted", () => {
-    expect(() => assertCanAdvance({ status: "IN_PROGRESS" }, "COMPLETED")).toThrow(WindRequiredError);
-  });
+    it("requires wind when the argument is omitted", () => {
+      expect(() => assertCanAdvance({ status: from }, to)).toThrow(WindRequiredError);
+    });
 
-  it.each([15, 15.01, 30])("blocks completion when wind is %s (>= 15)", (wind) => {
-    expect(() => assertCanAdvance({ status: "IN_PROGRESS" }, "COMPLETED", wind)).toThrow(WindTooHighError);
-  });
-
-  it("treats wind = 0 as recorded (not missing)", () => {
-    expect(() => assertCanAdvance({ status: "IN_PROGRESS" }, "COMPLETED", 0)).not.toThrow();
+    it.each([15, 15.01, 30])("blocks wind %s (>= 15)", (wind) => {
+      expect(() => assertCanAdvance({ status: from }, to, wind)).toThrow(WindTooHighError);
+    });
   });
 
   it("rejects skipping PLANNED -> COMPLETED, even with valid wind", () => {
@@ -91,14 +86,14 @@ describe("domain errors", () => {
   });
 
   it("WindRequiredError has code WIND_REQUIRED", () => {
-    const e = capture(() => assertCanAdvance({ status: "IN_PROGRESS" }, "COMPLETED", null));
+    const e = capture(() => assertCanAdvance({ status: "PLANNED" }, "IN_PROGRESS", null));
     expect(e).toBeInstanceOf(DomainError);
     expect(e.code).toBe("WIND_REQUIRED");
     expect(e.name).toBe("WindRequiredError");
   });
 
   it("WindTooHighError has code WIND_TOO_HIGH and the offending wind", () => {
-    const e = capture(() => assertCanAdvance({ status: "IN_PROGRESS" }, "COMPLETED", 15));
+    const e = capture(() => assertCanAdvance({ status: "PLANNED" }, "IN_PROGRESS", 15));
     expect(e).toBeInstanceOf(DomainError);
     expect(e.code).toBe("WIND_TOO_HIGH");
     expect(e.name).toBe("WindTooHighError");

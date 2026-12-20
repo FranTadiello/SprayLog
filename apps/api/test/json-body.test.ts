@@ -85,7 +85,7 @@ describe("application/json body parser (integration)", () => {
     });
 
     it("POST advance -> 200 and advances (same as no body)", async () => {
-      const job = await createJob(app.prisma);
+      const job = await createJob(app.prisma, { windMph: 5 });
       const res = await advance(job.id, payload, headers);
       expect(res.statusCode).toBe(200);
       expect(res.json().status).toBe("IN_PROGRESS");
@@ -295,7 +295,7 @@ describe("application/json body parser (integration)", () => {
     });
 
     it("no content-type with no body still works as before (create -> 422, advance -> 200, delete -> 204)", async () => {
-      const job = await createJob(app.prisma);
+      const job = await createJob(app.prisma, { windMph: 5 });
       const c = await app.inject({ method: "POST", url: "/api/jobs" });
       expect(c.statusCode).toBe(422);
       const a = await app.inject({ method: "POST", url: `/api/jobs/${job.id}/advance` });

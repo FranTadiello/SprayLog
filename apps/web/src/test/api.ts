@@ -1,4 +1,4 @@
-import { canCompleteWithWind, nextStatus } from "@spraylog/shared";
+import { canAdvanceWithWind, nextStatus } from "@spraylog/shared";
 import type { JobDto } from "@/api";
 import { vi } from "vitest";
 import { jsonResponse } from "./http";
@@ -82,7 +82,7 @@ export function stubApi(overrides: Partial<ApiHandlers> = {}) {
       const status = job && nextStatus(job.status);
       if (!job || !status) return errorResponse(404, { code: "NOT_FOUND", message: "Job not found" });
       const windMph = typeof body.windMph === "number" ? body.windMph : job.windMph;
-      return jsonResponse({ ...job, status, windMph, canComplete: canCompleteWithWind(windMph) });
+      return jsonResponse({ ...job, status, windMph, canAdvance: canAdvanceWithWind(windMph) });
     },
     deleteJob: (id) => {
       if (!visible().some((candidate) => candidate.id === id)) {

@@ -253,7 +253,7 @@ describe("DELETE /api/jobs/:id", () => {
 
     it("parallel advance and DELETE: row soft-deleted, only 200/204/404 (never 500)", async () => {
       for (let i = 0; i < 5; i++) {
-        const job = await createJob(app.prisma, { fieldName: `Adv ${i}` });
+        const job = await createJob(app.prisma, { windMph: 5, fieldName: `Adv ${i}` });
         const [adv, rm] = await Promise.all([
           app.inject({ method: "POST", url: `/api/jobs/${job.id}/advance`, payload: {} }),
           del(job.id),
