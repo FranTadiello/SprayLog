@@ -23,10 +23,45 @@ function zodDetails(err: ZodError): ErrorDetail[] {
   return err.issues.map((i) => ({ field: i.path.join("."), message: i.message }));
 }
 
+/** A registered path and the methods it answers, e.g. `/api/jobs/:id` -> GET, HEAD, PATCH, DELETE. */
+interface RouteEntry {
+  matcher: RegExp;
+  methods: Set<string>;
+}
+
+function pathMatcher(pattern: string): RegExp {
+  const source = pattern
+    .split("/")
+    .map((segment) =>
+      segment.startsWith(":") ? "[^/]+" : segment === "*" ? ".*" : segment.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+    )
+    .join("/");
+  return new RegExp(`^${source}$`);
+}
+
 export default fp(
   async (app: FastifyInstance) => {
+    // Remember which methods each path answers, to tell "wrong method" (405) from "no such route" (404).
+    const routes = new Map<string, RouteEntry>();
+    app.addHook("onRoute", (route) => {
+      const entry = routes.get(route.url) ?? { matcher: pathMatcher(route.url), methods: new Set<string>() };
+      for (const method of [route.method].flat()) entry.methods.add(method);
+      routes.set(route.url, entry);
+    });
+
     app.setNotFoundHandler((req, reply) => {
-      reply.code(404).send(body("NOT_FOUND", `Route ${req.method} ${req.url.split("?")[0]} not found.`));
+      const path = req.url.split("?")[0] ?? "";
+      const allowed = new Set<string>();
+      for (const { matcher, methods } of routes.values()) {
+        if (matcher.test(path)) methods.forEach((method) => allowed.add(method));
+      }
+      if (allowed.size > 0) {
+        return reply
+          .code(405)
+          .header("Allow", [...allowed].sort().join(", "))
+          .send(body("METHOD_NOT_ALLOWED", `Method ${req.method} is not allowed on ${path}.`));
+      }
+      reply.code(404).send(body("NOT_FOUND", `Route ${req.method} ${path} not found.`));
     });
 
     app.setErrorHandler((err: FastifyError | Error, req, reply) => {
@@ -51,7 +86,11 @@ export default fp(
         }));
         return reply.code(422).send(body("VALIDATION_ERROR", "Validation failed.", details));
       }
-      // Malformed JSON, unsupported content type, payload too large, etc.
+      // A body that is not JSON (text/plain, XML, multipart...), or a body with no Content-Type.
+      if (fe.code === "FST_ERR_CTP_INVALID_MEDIA_TYPE") {
+        return reply.code(415).send(body("UNSUPPORTED_MEDIA_TYPE", "Send the request body as application/json."));
+      }
+      // Malformed JSON, payload too large, etc.
       if (typeof fe.statusCode === "number" && fe.statusCode >= 400 && fe.statusCode < 500) {
         return reply.code(400).send(body("BAD_REQUEST", "Malformed or unsupported request."));
       }

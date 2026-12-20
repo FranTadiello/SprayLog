@@ -45,6 +45,14 @@ describe("OpenAPI docs", () => {
     expect(documented.sort()).toEqual(registered.sort());
   });
 
+  it("lists 415 on every route that takes a JSON body", async () => {
+    const { paths } = (await app.inject({ method: "GET", url: "/api/docs/json" })).json();
+    expect(paths["/api/jobs"].post.responses).toHaveProperty("415");
+    expect(paths["/api/jobs/{id}"].patch.responses).toHaveProperty("415");
+    expect(paths["/api/jobs/{id}/advance"].post.responses).toHaveProperty("415");
+    expect(paths["/api/jobs/{id}"].get.responses).not.toHaveProperty("415");
+  });
+
   it("describes the job, error and create-body schemas", async () => {
     const { components } = (await app.inject({ method: "GET", url: "/api/docs/json" })).json();
     expect(Object.keys(components.schemas)).toEqual(

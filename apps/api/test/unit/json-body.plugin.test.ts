@@ -82,9 +82,8 @@ describe("json-body plugin (bare Fastify, no database)", () => {
     },
   );
 
-  it("does not change non-JSON content types (text/plain stays a string)", async () => {
+  it("accepts only JSON: text/plain has no parser and is refused with 415", async () => {
     const res = await post('{"a":1}', { "content-type": "text/plain" });
-    expect(res.statusCode).toBe(200);
-    expect(res.json().body).toBe('{"a":1}');
+    expect(res.statusCode).toBe(415);
   });
 });

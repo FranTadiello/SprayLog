@@ -17,6 +17,8 @@ export default fp(
   async (app: FastifyInstance) => {
     const secureParse = app.getDefaultJsonParser("error", "error");
 
+    // Only JSON is accepted: without a parser, `text/plain` (and any other type) gets 415, not a string body.
+    app.removeContentTypeParser("text/plain");
     app.removeContentTypeParser("application/json");
     app.addContentTypeParser("application/json", { parseAs: "string" }, (req, rawBody, done) => {
       // parseAs: "string" guarantees a string at runtime; the typings also allow Buffer.
