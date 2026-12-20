@@ -5,7 +5,8 @@
   "version": "0.1.0",
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "e2e"
   ],
   "engines": {
     "node": ">=20"
@@ -19,7 +20,10 @@
     "dev:api": "npm run dev -w @spraylog/api",
     "dev:web": "npm run dev -w @spraylog/web",
     "dev": "concurrently -k -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
-    "test": "npm run test --workspaces --if-present",
+    "test:unit": "npm run test -w @spraylog/shared -w @spraylog/api -w @spraylog/web",
+    "test:e2e": "npm run test -w @spraylog/e2e",
+    "test:e2e:ui": "npm run test:ui -w @spraylog/e2e",
+    "test": "npm run test:unit && npm run test:e2e",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

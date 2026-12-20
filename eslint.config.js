@@ -38,9 +38,9 @@ export default tseslint.config(
     },
   },
 
-  // Back end and shared package run on Node.
+  // Back end, shared package and E2E suite run on Node.
   {
-    files: ["apps/api/**/*.ts", "packages/shared/**/*.ts"],
+    files: ["apps/api/**/*.ts", "packages/shared/**/*.ts", "e2e/**/*.ts"],
     languageOptions: { globals: globals.node },
   },
 
