@@ -7,7 +7,7 @@ export { JobDetailLoading, JobDetailNotFound, JobDetailError } from "./JobDetail
 export { StatBox } from "./StatBox";
 export { DetailRow, DetailList } from "./DetailRow";
 export { StatusStep, StatusSteps, type StepState } from "./StatusStep";
-export { WindAlert, CompletionBlockedAlert, WindMissingAlert } from "./WindAlert";
+export { WindAlert, AdvanceBlockedAlert, WindMissingAlert } from "./WindAlert";
 export { AdvanceJobModal } from "./AdvanceJobModal";
 export { DeleteJobModal } from "./DeleteJobModal";
 export { JobListLoading, JobListError, JobListEmpty, JobListNoMatches } from "./JobListStates";

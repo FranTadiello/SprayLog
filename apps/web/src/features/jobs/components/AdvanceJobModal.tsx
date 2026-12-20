@@ -3,7 +3,7 @@ import type { JobStatus } from "@spraylog/shared";
 import type { JobDto } from "@/api";
 import { ConfirmModal, Icon, StatusBadge, TextField, useToast } from "@/components/ui";
 import { useAdvanceJob } from "../hooks";
-import { checkCompletionWind, describeAdvance, type AdvanceKind } from "../utils";
+import { checkAdvanceWind, describeAdvance, type AdvanceKind } from "../utils";
 import styles from "./AdvanceJobModal.module.css";
 
 interface Copy {
@@ -13,6 +13,8 @@ interface Copy {
   from: JobStatus;
   to: JobStatus;
   toast: string;
+  /** Asks for the wind first: the job has none saved. */
+  needsWind: boolean;
 }
 
 const COPY: Record<AdvanceKind, Copy> = {
@@ -23,6 +25,16 @@ const COPY: Record<AdvanceKind, Copy> = {
     from: "PLANNED",
     to: "IN_PROGRESS",
     toast: "Job started",
+    needsWind: false,
+  },
+  "start-with-wind": {
+    title: "Start job?",
+    body: "Add the wind speed to start this job.",
+    confirmLabel: "Start job",
+    from: "PLANNED",
+    to: "IN_PROGRESS",
+    toast: "Job started",
+    needsWind: true,
   },
   complete: {
     title: "Mark as Completed?",
@@ -31,6 +43,7 @@ const COPY: Record<AdvanceKind, Copy> = {
     from: "IN_PROGRESS",
     to: "COMPLETED",
     toast: "Job completed",
+    needsWind: false,
   },
   "complete-with-wind": {
     title: "Mark as Completed?",
@@ -39,6 +52,7 @@ const COPY: Record<AdvanceKind, Copy> = {
     from: "IN_PROGRESS",
     to: "COMPLETED",
     toast: "Job completed",
+    needsWind: true,
   },
 };
 
@@ -50,19 +64,19 @@ interface AdvanceJobModalProps {
 /**
  * The confirmation behind "Start job" / "Mark as Completed". What it asks is decided once, when it opens
  * (the job in the cache changes under it when the advance succeeds, and the copy must not flip meanwhile).
- * Completing a job with no wind saved asks for the wind first; it is sent as `{ windMph }`.
+ * Advancing a job with no wind saved asks for the wind first; it is sent as `{ windMph }`.
  */
 export function AdvanceJobModal({ job, onClose }: AdvanceJobModalProps) {
   const [kind] = useState<AdvanceKind>(() => describeAdvance(job)?.kind ?? "complete");
   const copy = COPY[kind];
-  const needsWind = kind === "complete-with-wind";
+  const { needsWind } = copy;
   const { showToast } = useToast();
   const { advance, isPending, error } = useAdvanceJob(job.id);
   const [windText, setWindText] = useState("");
   const [attempted, setAttempted] = useState(false);
   const windInput = useRef<HTMLInputElement>(null);
 
-  const wind = checkCompletionWind(windText);
+  const wind = checkAdvanceWind(windText);
   const blocked = needsWind && !wind.ok && wind.reason === "blocked";
   // Too-high wind is flagged while typing; the other problems wait until the user presses Confirm.
   const windError = needsWind && !wind.ok && (blocked || attempted) ? wind.message : undefined;

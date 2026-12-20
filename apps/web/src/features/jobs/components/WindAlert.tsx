@@ -46,19 +46,19 @@ export function WindAlert({ alert, windMph }: WindAlertProps) {
   );
 }
 
-/** Saved wind rules completion out; `detailId` is what the disabled "Mark as Completed" button points to. */
-export function CompletionBlockedAlert({ detailId }: { detailId: string }) {
+/** Saved wind rules the next step out; `detailId` is what the disabled advance button points to. */
+export function AdvanceBlockedAlert({ detailId }: { detailId: string }) {
   return (
     <AlertBox
       tone="error"
-      title="Completion blocked"
-      detail={`Wind is ${ADVANCE_BLOCK_WIND_MPH} mph or more. You cannot mark this job as Completed.`}
+      title="Advance blocked"
+      detail={`Wind is ${ADVANCE_BLOCK_WIND_MPH} mph or more. Edit the wind speed to continue.`}
       detailId={detailId}
     />
   );
 }
 
-/** In-progress job with no wind saved: completing is possible, the wind is asked for first. */
+/** Job with no wind saved: the next step is possible, the wind is asked for first. */
 export function WindMissingAlert() {
-  return <AlertBox tone="error" title="Wind speed missing" detail="Add wind speed before completing." />;
+  return <AlertBox tone="error" title="Wind speed missing" detail="Add wind speed to continue." />;
 }
