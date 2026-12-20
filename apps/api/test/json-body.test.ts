@@ -288,9 +288,9 @@ describe("application/json body parser (integration)", () => {
       expect(ok.statusCode).toBe(201);
     });
 
-    it("text/plain with a valid JSON string is NOT changed by this slice (documented: 422, B3 will change it)", async () => {
+    it("text/plain with a valid JSON string is refused with 415 and creates nothing", async () => {
       const res = await create(JSON.stringify(validCreate()), { "content-type": "text/plain" });
-      expect(res.statusCode).toBe(422);
+      expect(res.statusCode).toBe(415);
       expect(await countAll(app.prisma)).toBe(0);
     });
 

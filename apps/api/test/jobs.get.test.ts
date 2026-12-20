@@ -241,17 +241,15 @@ describe("GET /api/jobs/:id", () => {
 
   // These document CURRENT behavior: later slices (status update, delete…) will add routes
   // and must replace these expectations.
-  describe("documents behavior: methods without a route yet", () => {
-    it.each(["POST", "PUT"] as const)(
-      "documents behavior: %s /api/jobs/:id currently returns 404 NOT_FOUND (no route)",
-      async (method) => {
-        const job = await createJob(app.prisma);
-        const res = await app.inject({ method, url: `/api/jobs/${job.id}`, payload: {} });
-        expect(res.statusCode).toBe(404);
-        expect(res.json().error.code).toBe("NOT_FOUND");
-        expect(res.json().error.message).toBe(`Route ${method} /api/jobs/${job.id} not found.`);
-        expect(await app.prisma.sprayJob.count()).toBe(1);
-      },
-    );
+  describe("wrong methods", () => {
+    it.each(["POST", "PUT"] as const)("%s /api/jobs/:id is a 405 with Allow and changes nothing", async (method) => {
+      const job = await createJob(app.prisma);
+      const res = await app.inject({ method, url: `/api/jobs/${job.id}`, payload: {} });
+      expect(res.statusCode).toBe(405);
+      expect(res.headers.allow).toBe("DELETE, GET, HEAD, PATCH");
+      expect(res.json().error.code).toBe("METHOD_NOT_ALLOWED");
+      expect(res.json().error.message).toBe(`Method ${method} is not allowed on /api/jobs/${job.id}.`);
+      expect(await app.prisma.sprayJob.count()).toBe(1);
+    });
   });
 });

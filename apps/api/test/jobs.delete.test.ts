@@ -213,12 +213,13 @@ describe("DELETE /api/jobs/:id", () => {
       expect(await isActive(keep.id)).toBe(true);
     });
 
-    it("documents behavior: DELETE on the collection has no route -> 404", async () => {
+    it("DELETE on the collection is a 405 and deletes nothing", async () => {
       const job = await createJob(app.prisma);
       const res = await app.inject({ method: "DELETE", url: "/api/jobs" });
-      expect(res.statusCode).toBe(404);
-      expect(res.json().error.code).toBe("NOT_FOUND");
-      expect(res.json().error.message).toBe("Route DELETE /api/jobs not found.");
+      expect(res.statusCode).toBe(405);
+      expect(res.headers.allow).toBe("GET, HEAD, POST");
+      expect(res.json().error.code).toBe("METHOD_NOT_ALLOWED");
+      expect(res.json().error.message).toBe("Method DELETE is not allowed on /api/jobs.");
       expect(await isActive(job.id)).toBe(true);
     });
   });

@@ -47,10 +47,79 @@ describe("error handling", () => {
       });
     });
 
-    it("returns 404 NOT_FOUND for an unsupported method on a known route", async () => {
-      const res = await app.inject({ method: "DELETE", url: "/api/health" });
+    it.each([
+      ["DELETE", "/api/health", "GET, HEAD"],
+      ["POST", "/api/health", "GET, HEAD"],
+      ["PUT", "/api/jobs/1", "DELETE, GET, HEAD, PATCH"],
+      ["POST", "/api/jobs/1", "DELETE, GET, HEAD, PATCH"],
+      ["DELETE", "/api/jobs", "GET, HEAD, POST"],
+      ["PATCH", "/api/jobs", "GET, HEAD, POST"],
+      ["GET", "/api/jobs/1/advance", "POST"],
+      ["PUT", "/api/jobs/1/advance", "POST"],
+      ["POST", "/api/crops", "GET, HEAD"],
+      ["PUT", "/api/drone-models", "GET, HEAD"],
+    ])("returns 405 with Allow for %s %s", async (method, url, allow) => {
+      const res = await app.inject({ method: method as "GET", url });
+      expect(res.statusCode).toBe(405);
+      expect(res.headers.allow).toBe(allow);
+      expect(res.json()).toEqual({
+        error: { code: "METHOD_NOT_ALLOWED", message: `Method ${method} is not allowed on ${url}.` },
+      });
+    });
+
+    it("405 ignores the query string", async () => {
+      const res = await app.inject({ method: "PUT", url: "/api/jobs?status=PLANNED" });
+      expect(res.statusCode).toBe(405);
+      expect(res.headers.allow).toBe("GET, HEAD, POST");
+    });
+
+    it.each([
+      ["GET", "/api/jobs/1/other"],
+      ["DELETE", "/api/jobs/1/advance/extra"],
+      ["PUT", "/api/nope"],
+    ])("still returns 404 for %s %s (no such route, whatever the method)", async (method, url) => {
+      const res = await app.inject({ method: method as "GET", url });
       expect(res.statusCode).toBe(404);
+      expect(res.headers.allow).toBeUndefined();
       expect(res.json().error.code).toBe("NOT_FOUND");
+    });
+
+    describe.each([
+      ["text/plain", "hello"],
+      ["application/xml", "<a/>"],
+      ["application/x-www-form-urlencoded", "a=1"],
+      ["multipart/form-data; boundary=x", "--x--"],
+    ])("a %s body", (contentType, payload) => {
+      it("returns 415 UNSUPPORTED_MEDIA_TYPE", async () => {
+        const res = await app.inject({
+          method: "POST",
+          url: "/__test/zod",
+          headers: { "content-type": contentType },
+          payload,
+        });
+        expect(res.statusCode).toBe(415);
+        expect(res.json()).toEqual({
+          error: { code: "UNSUPPORTED_MEDIA_TYPE", message: "Send the request body as application/json." },
+        });
+      });
+    });
+
+    it("returns 415 for a body sent with no Content-Type", async () => {
+      const res = await app.inject({ method: "POST", url: "/__test/zod", payload: "{}" });
+      expect(res.statusCode).toBe(415);
+      expect(res.json().error.code).toBe("UNSUPPORTED_MEDIA_TYPE");
+    });
+
+    it("keeps accepting JSON, and a request with no body and no Content-Type", async () => {
+      const json = await app.inject({
+        method: "POST",
+        url: "/__test/zod",
+        headers: { "content-type": "application/json; charset=utf-8" },
+        payload: "{}",
+      });
+      expect(json.statusCode).toBe(422);
+      const none = await app.inject({ method: "GET", url: "/api/health" });
+      expect(none.statusCode).toBe(200);
     });
 
     it("returns 400 BAD_REQUEST for a malformed JSON body", async () => {

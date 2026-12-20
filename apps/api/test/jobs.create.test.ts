@@ -475,10 +475,10 @@ describe("POST /api/jobs", () => {
       },
     );
 
-    it("documents behavior: text/plain body is parsed as a string -> 422 (not 415) and creates nothing", async () => {
+    it("a text/plain body is refused with 415 and creates nothing", async () => {
       const res = await raw({ "content-type": "text/plain" }, JSON.stringify(validPayload()));
-      expect(res.statusCode).toBe(422);
-      expect(res.json().error.code).toBe("VALIDATION_ERROR");
+      expect(res.statusCode).toBe(415);
+      expect(res.json().error.code).toBe("UNSUPPORTED_MEDIA_TYPE");
       expect(await app.prisma.sprayJob.count()).toBe(0);
     });
   });

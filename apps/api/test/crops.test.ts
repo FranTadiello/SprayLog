@@ -50,7 +50,7 @@ describe("/api/crops", () => {
     });
   });
 
-  describe("unsupported routes (current behavior)", () => {
+  describe("unsupported routes", () => {
     it("returns 404 NOT_FOUND in the standard error shape for GET /api/crops/1", async () => {
       const res = await app.inject({ method: "GET", url: "/api/crops/1" });
       expect(res.statusCode).toBe(404);
@@ -59,10 +59,11 @@ describe("/api/crops", () => {
       });
     });
 
-    it("returns 404 NOT_FOUND for POST /api/crops (no such route)", async () => {
+    it("returns 405 with Allow for POST /api/crops (the list is read only)", async () => {
       const res = await app.inject({ method: "POST", url: "/api/crops", payload: { name: "Rice" } });
-      expect(res.statusCode).toBe(404);
-      expect(res.json().error.code).toBe("NOT_FOUND");
+      expect(res.statusCode).toBe(405);
+      expect(res.headers.allow).toBe("GET, HEAD");
+      expect(res.json().error.code).toBe("METHOD_NOT_ALLOWED");
     });
   });
 });

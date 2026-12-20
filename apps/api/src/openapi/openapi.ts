@@ -86,8 +86,12 @@ const errorResponse = (description: string, examples: ReturnType<typeof errorExa
   content: jsonContent(ref("Error"), Object.fromEntries(examples.map((e, i) => [`example${i + 1}`, e]))),
 });
 
-const badRequest = errorResponse("The body is not valid JSON, or the content type is unsupported.", [
+const badRequest = errorResponse("The body is not valid JSON (or it is too large).", [
   errorExample("Malformed JSON", "BAD_REQUEST", "Malformed or unsupported request."),
+]);
+
+const unsupportedMediaType = errorResponse("The body is not JSON. Send it as `application/json`.", [
+  errorExample("Not JSON", "UNSUPPORTED_MEDIA_TYPE", "Send the request body as application/json."),
 ]);
 
 const notFound = errorResponse("No active job with this id (soft-deleted jobs count as missing).", [
@@ -146,6 +150,7 @@ const description = [
   "- Deleting a job is a soft delete: it disappears from the API but the row is kept.",
   "",
   'Errors share one shape: `{ "error": { "code", "message", "details"? } }`.',
+  "A method a route does not accept answers `405` with an `Allow` header. An unknown route answers `404`.",
 ].join("\n");
 
 export const openApiDocument: OpenApiDocument = {
@@ -242,6 +247,7 @@ export const openApiDocument: OpenApiDocument = {
         responses: {
           "201": jobBody("The job was created."),
           "400": badRequest,
+          "415": unsupportedMediaType,
           "422": errorResponse("A field is missing or out of range.", [
             errorExample("Invalid fields", "VALIDATION_ERROR", "Validation failed.", [
               { field: "areaAcres", message: "Area must be greater than 0." },
@@ -280,6 +286,7 @@ export const openApiDocument: OpenApiDocument = {
         responses: {
           "200": jobBody("The updated job."),
           "400": badRequest,
+          "415": unsupportedMediaType,
           "404": notFound,
           "409": errorResponse("The job is COMPLETED, so it is read-only.", [
             errorExample("Completed job", "JOB_NOT_EDITABLE", "Completed jobs cannot be edited."),
@@ -326,6 +333,7 @@ export const openApiDocument: OpenApiDocument = {
         responses: {
           "200": jobBody("The job in its new status."),
           "400": badRequest,
+          "415": unsupportedMediaType,
           "404": notFound,
           "409": errorResponse("The job cannot move forward from its current status.", [
             errorExample(

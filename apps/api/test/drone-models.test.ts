@@ -54,7 +54,7 @@ describe("/api/drone-models", () => {
     });
   });
 
-  describe("unsupported routes (current behavior)", () => {
+  describe("unsupported routes", () => {
     it("returns 404 NOT_FOUND in the standard error shape for GET /api/drone-models/1", async () => {
       const res = await app.inject({ method: "GET", url: "/api/drone-models/1" });
       expect(res.statusCode).toBe(404);
@@ -63,14 +63,15 @@ describe("/api/drone-models", () => {
       });
     });
 
-    it("returns 404 NOT_FOUND for POST /api/drone-models (no such route)", async () => {
+    it("returns 405 with Allow for POST /api/drone-models (the list is read only)", async () => {
       const res = await app.inject({
         method: "POST",
         url: "/api/drone-models",
         payload: { code: "X1", name: "X", tankGal: 1 },
       });
-      expect(res.statusCode).toBe(404);
-      expect(res.json().error.code).toBe("NOT_FOUND");
+      expect(res.statusCode).toBe(405);
+      expect(res.headers.allow).toBe("GET, HEAD");
+      expect(res.json().error.code).toBe("METHOD_NOT_ALLOWED");
     });
   });
 });
