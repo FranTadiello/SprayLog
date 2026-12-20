@@ -1,8 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
-import { resolveE2eDatabaseUrl } from "./env";
 
 const isCI = Boolean(process.env.CI);
-const databaseUrl = resolveE2eDatabaseUrl();
 
 // Dedicated ports: the dev servers (3000 / 5173, which use the dev database) can stay up while the suite
 // runs, and `reuseExistingServer` can never latch onto them by accident.
@@ -11,7 +9,6 @@ const WEB_PORT = 5174;
 
 export default defineConfig({
   testDir: "./tests",
-  globalSetup: "./global-setup.ts",
   // One shared database: tests run one after another, in file order.
   fullyParallel: false,
   workers: 1,
@@ -28,12 +25,13 @@ export default defineConfig({
   webServer: [
     {
       name: "api",
-      command: "npx tsx src/server.ts",
+      // Creates and seeds the e2e database, then starts the API on it (see start-api.ts).
+      command: "npx tsx ../../e2e/start-api.ts",
       cwd: "../apps/api",
       url: `http://127.0.0.1:${API_PORT}/api/health`,
-      env: { DATABASE_URL: databaseUrl, PORT: String(API_PORT), HOST: "127.0.0.1", NODE_ENV: "production" },
+      env: { PORT: String(API_PORT), HOST: "127.0.0.1", NODE_ENV: "production" },
       reuseExistingServer: !isCI,
-      timeout: 60_000,
+      timeout: 120_000,
     },
     {
       name: "web",

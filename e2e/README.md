@@ -11,7 +11,7 @@ npm run test:e2e        # from the repo root; `npm test` runs unit tests first, 
 Needs the Postgres container (`npm run db:up`) and Chromium (`npx playwright install chromium`, once).
 
 The suite owns its own database, `spraylog_e2e`: `DATABASE_URL_E2E` if set, otherwise `DATABASE_URL` with `_e2e`
-appended to the database name. Before each run `global-setup.ts` refuses to continue if that database is the
+appended to the database name. Before the API starts, `start-api.ts` (through `prepare-database.ts`) refuses to continue if that database is the
 dev or test one, creates it if missing, applies the migrations and re-seeds the six sample jobs. Playwright starts the
 API (port 3100) and the web app (port 5174) itself, on ports of their own so `npm run dev` (3000 / 5173, dev
 database) can keep running. Locally it reuses e2e servers already running on those ports.

@@ -36,12 +36,14 @@ async function ensureDatabase(databaseUrl: string): Promise<void> {
 }
 
 /**
- * Prepares the dedicated e2e database before any test: refuses to use the dev or test database, creates it
- * if missing, applies the migrations and re-seeds (the seed wipes the jobs, so every run starts from the six).
+ * Prepares the dedicated e2e database: refuses to use the dev or test database, creates it if missing,
+ * applies the migrations and re-seeds (the seed wipes the jobs, so every run starts from the six).
+ * Returns the database URL the API must use.
  */
-export default async function globalSetup(): Promise<void> {
+export async function prepareDatabase(): Promise<string> {
   const databaseUrl = resolveE2eDatabaseUrl();
   await ensureDatabase(databaseUrl);
   runInApi(["prisma", "migrate", "deploy"], databaseUrl);
   runInApi(["tsx", "prisma/seed.ts"], databaseUrl);
+  return databaseUrl;
 }
