@@ -1,5 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
+import { JOB_FORM_HINTS } from "@/features/jobs/utils/jobFormHints";
 
 const escapeRe = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -118,3 +119,8 @@ export async function fillForm(user: UserEvent, values: Partial<Record<FormField
 
 /** The Error Summary region, found by role. Its name is its heading. */
 export const errorSummary = () => screen.getByRole("region", { name: /need attention|needs attention/ });
+
+/** What a field is described by: its hint (if it has one), then the error shown under it (if any). */
+export function describedWith(key: FormFieldKey, error?: string): string {
+  return [JOB_FORM_HINTS[key], error].filter(Boolean).join(" ");
+}

@@ -6,7 +6,15 @@ import { THEME_STORAGE_KEY } from "@/hooks";
 import { routes } from "@/routes";
 import { deferred, errorResponse, stubApi, type ApiHandlers } from "@/test/api";
 import { jsonResponse } from "@/test/http";
-import { cancelLink, field, saveButton, setText, tankSizeInput, waitForFormReady } from "@/test/jobFormUi";
+import {
+  cancelLink,
+  describedWith,
+  field,
+  saveButton,
+  setText,
+  tankSizeInput,
+  waitForFormReady,
+} from "@/test/jobFormUi";
 import { makeJob } from "@/test/jobFixtures";
 import { mockViewportWidth } from "@/test/matchMedia";
 import { renderApp } from "@/test/render";
@@ -109,7 +117,7 @@ describe("EditJobPage", () => {
     await user.click(saveButton());
 
     await screen.findByRole("region", { name: "1 field needs attention. Fix it and save again." });
-    expect(field("pilotName")).toHaveAccessibleDescription("Pilot name is not allowed.");
+    expect(field("pilotName")).toHaveAccessibleDescription(describedWith("pilotName", "Pilot name is not allowed."));
     expect(field("pilotName")).toHaveValue("Alex Kim");
     expect(saveButton()).toBeEnabled();
   });

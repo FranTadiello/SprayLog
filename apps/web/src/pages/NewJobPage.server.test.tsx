@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { routes } from "@/routes";
 import { errorResponse, stubApi } from "@/test/api";
 import { jsonResponse } from "@/test/http";
-import { field, fillForm, saveButton, setText, VALID_BODY } from "@/test/jobFormUi";
+import { describedWith, field, fillForm, saveButton, setText, VALID_BODY } from "@/test/jobFormUi";
 import { renderApp } from "@/test/render";
 
 const GENERIC = "Couldn't save the job. Check your connection and try again.";
@@ -47,7 +47,7 @@ describe("NewJobPage server errors: 422 with details", () => {
     for (const { field: key, message } of details) {
       const control = field(key as "fieldName");
       expect(control).toHaveAttribute("aria-invalid", "true");
-      expect(control).toHaveAccessibleDescription(message);
+      expect(control).toHaveAccessibleDescription(describedWith(key as "fieldName", message));
     }
     expect(
       within(summary)
@@ -89,7 +89,7 @@ describe("NewJobPage server errors: 422 with details", () => {
     await waitFor(() => expect(field("areaAcres")).not.toHaveAttribute("aria-invalid"));
     expect(await screen.findByRole("region", { name: /2 fields need attention/ })).toBeInTheDocument();
     // The others are untouched.
-    expect(field("fieldName")).toHaveAccessibleDescription(details[0]!.message);
+    expect(field("fieldName")).toHaveAccessibleDescription(describedWith("fieldName", details[0]!.message));
   });
 
   it("an unknown field is not attached to any control; the summary still tells the user something is wrong", async () => {
@@ -113,7 +113,7 @@ describe("NewJobPage server errors: 422 with details", () => {
     });
     await submitValid(api);
     await screen.findByRole("region", { name: /attention|Mystery/ });
-    expect(field("pilotName")).toHaveAccessibleDescription("Pilot is not licensed.");
+    expect(field("pilotName")).toHaveAccessibleDescription(describedWith("pilotName", "Pilot is not licensed."));
   });
 });
 

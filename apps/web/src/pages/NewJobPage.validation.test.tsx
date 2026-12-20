@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { routes } from "@/routes";
 import { stubApi } from "@/test/api";
 import {
+  describedWith,
   field,
   fillForm,
   saveButton,
@@ -79,8 +80,8 @@ describe("NewJobPage validation: empty submit and the Error Summary", () => {
     for (const key of ORDER) {
       const control = field(key);
       expect(control).toHaveAttribute("aria-invalid", "true");
-      expect(control).toHaveAccessibleDescription(ALL_ERRORS[key]);
-      const errorId = control.getAttribute("aria-describedby")!;
+      expect(control).toHaveAccessibleDescription(describedWith(key, ALL_ERRORS[key]));
+      const errorId = control.getAttribute("aria-describedby")!.split(" ").at(-1)!;
       const message = document.getElementById(errorId)!;
       expect(message).toHaveTextContent(ALL_ERRORS[key]);
       // Icon + text: the icon is decorative, the words carry the meaning.
@@ -89,7 +90,7 @@ describe("NewJobPage validation: empty submit and the Error Summary", () => {
       expect(message.textContent?.trim()).toBe(ALL_ERRORS[key]);
     }
     expect(field("windMph")).not.toHaveAttribute("aria-invalid");
-    expect(field("windMph")).not.toHaveAttribute("aria-describedby");
+    expect(field("windMph")).toHaveAccessibleDescription(describedWith("windMph"));
   });
 
   it("uses the singular heading when exactly one field is invalid", async () => {
@@ -100,7 +101,7 @@ describe("NewJobPage validation: empty submit and the Error Summary", () => {
     await user.click(saveButton());
     const summary = await screen.findByRole("region", { name: "1 field needs attention. Fix it and save again." });
     expect(within(summary).getAllByRole("listitem")).toHaveLength(1);
-    expect(field("pilotName")).toHaveAccessibleDescription("Pilot name is required.");
+    expect(field("pilotName")).toHaveAccessibleDescription(describedWith("pilotName", "Pilot name is required."));
     expect(api.posts()).toHaveLength(0);
   });
 });
@@ -110,7 +111,7 @@ describe("NewJobPage validation: re-validation on change", () => {
     const { user, summary } = await submitEmpty();
     await setText(user, "fieldName", "North 40");
     await waitFor(() => expect(field("fieldName")).not.toHaveAttribute("aria-invalid"));
-    expect(field("fieldName")).not.toHaveAccessibleDescription();
+    expect(field("fieldName")).toHaveAccessibleDescription(describedWith("fieldName"));
     expect(await screen.findByRole("region", { name: /7 fields need attention/ })).toBe(summary);
     expect(within(summary).queryByRole("link", { name: "Field name" })).not.toBeInTheDocument();
 
@@ -198,7 +199,7 @@ describe("NewJobPage validation: edge values per field", () => {
     if (error) {
       const summary = await screen.findByRole("region", { name: "1 field needs attention. Fix it and save again." });
       expect(field(key)).toHaveAttribute("aria-invalid", "true");
-      expect(field(key)).toHaveAccessibleDescription(error);
+      expect(field(key)).toHaveAccessibleDescription(describedWith(key, error));
       expect(within(summary).getByRole("listitem")).toHaveTextContent(error);
       expect(api.posts()).toHaveLength(0);
       return;

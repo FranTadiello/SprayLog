@@ -23,6 +23,7 @@ import {
   type JobFormField,
   type JobFormValues,
 } from "../utils/jobForm";
+import { JOB_FORM_HINTS } from "../utils/jobFormHints";
 import type { ServerFieldError } from "../utils/saveErrors";
 import styles from "./JobForm.module.css";
 import { TankSizeField } from "./TankSizeField";
@@ -177,6 +178,7 @@ export function JobForm({
           label="Field name"
           required
           id={fieldId("fieldName")}
+          hint={JOB_FORM_HINTS.fieldName}
           error={messageOf("fieldName")}
           {...register("fieldName")}
         />
@@ -195,6 +197,7 @@ export function JobForm({
           label="Product name"
           required
           id={fieldId("productName")}
+          hint={JOB_FORM_HINTS.productName}
           error={messageOf("productName")}
           {...register("productName")}
         />
@@ -202,6 +205,7 @@ export function JobForm({
           label="Application rate (gal/acre)"
           required
           id={fieldId("applicationRate")}
+          hint={JOB_FORM_HINTS.applicationRate}
           inputMode="decimal"
           error={messageOf("applicationRate")}
           {...register("applicationRate")}
@@ -210,6 +214,7 @@ export function JobForm({
           label="Area (acres)"
           required
           id={fieldId("areaAcres")}
+          hint={JOB_FORM_HINTS.areaAcres}
           inputMode="decimal"
           error={messageOf("areaAcres")}
           {...register("areaAcres")}
@@ -230,6 +235,7 @@ export function JobForm({
           label="Pilot name"
           required
           id={fieldId("pilotName")}
+          hint={JOB_FORM_HINTS.pilotName}
           placeholder="Type pilot name"
           error={messageOf("pilotName")}
           {...register("pilotName")}
@@ -244,6 +250,7 @@ export function JobForm({
         <TextField
           label="Wind speed (mph) – optional"
           id={fieldId("windMph")}
+          hint={JOB_FORM_HINTS.windMph}
           inputMode="decimal"
           placeholder="Optional"
           error={messageOf("windMph")}
