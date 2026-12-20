@@ -17,14 +17,17 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@fastify/swagger": "^9.10.0",
+    "@fastify/swagger-ui": "^6.1.5",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
-    "dotenv": "^18.0.10",
-    "pg": "^8.23.1",
     "@spraylog/shared": "*",
+    "dotenv": "^18.0.10",
     "fastify": "^5.0.0",
     "fastify-plugin": "^5.0.0",
-    "zod": "^3.25.0"
+    "pg": "^8.23.1",
+    "zod": "^3.25.0",
+    "zod-to-json-schema": "^3.25.2"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
