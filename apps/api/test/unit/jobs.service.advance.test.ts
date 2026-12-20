@@ -50,7 +50,7 @@ function setup(
 describe("JobsService.advance", () => {
   it("computes the target server-side for each status", async () => {
     for (const [from, to, windMph] of [
-      ["PLANNED", "IN_PROGRESS", null],
+      ["PLANNED", "IN_PROGRESS", 6],
       ["IN_PROGRESS", "COMPLETED", 5],
     ] as const) {
       const { repo, service } = setup({ current: row({ status: from, windMph }) });

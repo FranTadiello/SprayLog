@@ -1,6 +1,6 @@
 import { JOB_STATUSES, type JobStatus } from "./constants";
 import { InvalidStatusTransitionError, WindRequiredError, WindTooHighError } from "./errors";
-import { canCompleteWithWind } from "./wind";
+import { canAdvanceWithWind } from "./wind";
 
 /** Next status in the lifecycle, or null when already COMPLETED. */
 export function nextStatus(status: JobStatus): JobStatus | null {
@@ -16,18 +16,16 @@ export function canAdvance(from: JobStatus, to: JobStatus): boolean {
 
 /**
  * Validates moving `job` to `to`. Throws InvalidStatusTransitionError for
- * illegal moves; for COMPLETED also throws WindRequiredError (wind missing)
- * or WindTooHighError (wind >= 15 mph).
+ * illegal moves; advancing to IN_PROGRESS or COMPLETED also throws
+ * WindRequiredError (wind missing) or WindTooHighError (wind >= 15 mph).
  * `windMph` is the wind that will be on the job after the update.
  */
 export function assertCanAdvance(job: { status: JobStatus }, to: JobStatus, windMph?: number | null): void {
   if (!canAdvance(job.status, to)) {
     throw new InvalidStatusTransitionError(job.status, to);
   }
-  if (to === "COMPLETED") {
-    if (windMph === undefined || windMph === null) throw new WindRequiredError();
-    if (!canCompleteWithWind(windMph)) throw new WindTooHighError(windMph);
-  }
+  if (windMph === undefined || windMph === null) throw new WindRequiredError();
+  if (!canAdvanceWithWind(windMph)) throw new WindTooHighError(windMph);
 }
 
 /**

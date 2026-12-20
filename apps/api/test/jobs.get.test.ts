@@ -6,7 +6,7 @@ const EXPECTED_KEYS = [
   "alert",
   "applicationRate",
   "areaAcres",
-  "canComplete",
+  "canAdvance",
   "createdAt",
   "crop",
   "droneModel",
@@ -142,11 +142,11 @@ describe("GET /api/jobs/:id", () => {
       [10, true, true, "High wind, drift risk"],
       [14.99, true, true, "High wind, drift risk"],
       [15, true, false, "High wind, drift risk"],
-    ])("wind %s -> highWind %s, canComplete %s, alert %s", async (windMph, highWind, canComplete, alert) => {
+    ])("wind %s -> highWind %s, canAdvance %s, alert %s", async (windMph, highWind, canAdvance, alert) => {
       const body = await detail({ windMph });
       expect(body.windMph).toBe(windMph);
       expect(body.highWind).toBe(highWind);
-      expect(body.canComplete).toBe(windMph === null ? false : canComplete);
+      expect(body.canAdvance).toBe(windMph === null ? false : canAdvance);
       expect(body.alert).toBe(alert);
     });
 

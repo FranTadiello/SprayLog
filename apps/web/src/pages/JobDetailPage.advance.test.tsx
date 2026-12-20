@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { canCompleteWithWind, nextStatus } from "@spraylog/shared";
+import { canAdvanceWithWind, nextStatus } from "@spraylog/shared";
 import { beforeEach, describe, expect, it } from "vitest";
 import { routes } from "@/routes";
 import { deferred, errorResponse, stubApi } from "@/test/api";
@@ -10,7 +10,7 @@ import { mockViewportWidth } from "@/test/matchMedia";
 import { renderApp } from "@/test/render";
 
 const ID = 31;
-const job = (overrides = {}) => makeJob({ id: ID, fieldName: "North 40", status: "PLANNED", ...overrides });
+const job = (overrides = {}) => makeJob({ id: ID, fieldName: "North 40", status: "PLANNED", windMph: 6, ...overrides });
 
 beforeEach(() => mockViewportWidth(360));
 
@@ -21,7 +21,7 @@ async function openJob(initial: ReturnType<typeof job>) {
     advanceJob: (_id, body) => {
       const windMph = typeof body.windMph === "number" ? body.windMph : initial.windMph;
       const status = nextStatus(initial.status) ?? initial.status;
-      return jsonResponse({ ...initial, status, windMph, canComplete: canCompleteWithWind(windMph) });
+      return jsonResponse({ ...initial, status, windMph, canAdvance: canAdvanceWithWind(windMph) });
     },
   });
   renderApp(routes, `/jobs/${ID}`);
@@ -33,12 +33,14 @@ const currentStep = () => document.querySelector('[aria-current="step"]');
 const dialog = (name: string) => screen.findByRole("dialog", { name });
 
 describe("advancing a job", () => {
-  it("PLANNED: Start job opens a confirmation, then POSTs {} and shows the new status and a toast", async () => {
+  it("PLANNED with wind below 15: Start job opens a plain confirmation, then POSTs {} and shows the new status and a toast", async () => {
     const { api, user } = await openJob(job());
+    expect(screen.queryByText("Wind speed missing")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Start job" }));
 
     const modal = await dialog("Start job?");
     expect(modal).toHaveTextContent("The job status will change from Planned to In Progress.");
+    expect(within(modal).queryByRole("textbox")).not.toBeInTheDocument();
     expect(within(modal).getByRole("button", { name: "Cancel" })).toHaveFocus();
     expect(api.advances()).toHaveLength(0);
 
@@ -54,8 +56,32 @@ describe("advancing a job", () => {
     expect(screen.getByRole("button", { name: "Mark as Completed" })).toHaveFocus();
   });
 
+  it("PLANNED without wind: Start job asks for it first and sends { windMph }", async () => {
+    const { api, user } = await openJob(job({ windMph: null }));
+    expect(screen.getByText("Wind speed missing")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Start job" }));
+
+    const modal = await dialog("Start job?");
+    const field = within(modal).getByRole("textbox", { name: /Wind speed \(mph\)/ });
+    expect(field).toHaveFocus();
+    expect(modal).toHaveTextContent("Add the wind speed to start this job.");
+
+    await user.type(field, "15");
+    expect(field).toHaveAccessibleDescription("Wind must be below 15 mph.");
+    expect(within(modal).getByRole("button", { name: "Start job" })).toBeDisabled();
+
+    await user.clear(field);
+    await user.type(field, "14.9");
+    await user.click(within(modal).getByRole("button", { name: "Start job" }));
+
+    await screen.findByText("Job started");
+    expect(api.advances().map((call) => call.body)).toEqual([{ windMph: 14.9 }]);
+    expect(currentStep()).toHaveTextContent("In Progress");
+    expect(screen.getByText("14.9 mph")).toBeInTheDocument();
+  });
+
   it("IN_PROGRESS with wind below 15: a plain confirmation completes the job and removes the actions", async () => {
-    const { api, user } = await openJob(job({ status: "IN_PROGRESS", windMph: 9, canComplete: true }));
+    const { api, user } = await openJob(job({ status: "IN_PROGRESS", windMph: 9, canAdvance: true }));
     expect(screen.queryByText("Wind speed missing")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Mark as Completed" }));
 
@@ -87,7 +113,7 @@ describe("advancing a job", () => {
 
     // 15 mph blocks at once and Confirm is disabled.
     await user.type(field, "15");
-    expect(field).toHaveAccessibleDescription("Wind is 15 mph or more. Cannot complete.");
+    expect(field).toHaveAccessibleDescription("Wind must be below 15 mph.");
     expect(within(modal).getByRole("button", { name: "Mark as Completed" })).toBeDisabled();
     await user.keyboard("{Enter}");
     expect(api.advances()).toHaveLength(0);
@@ -102,22 +128,26 @@ describe("advancing a job", () => {
     expect(screen.getByText("9 mph")).toBeInTheDocument();
   });
 
-  it("saved wind of 15 or more: the button is disabled with an accessible reason and the alert explains it", async () => {
-    const { api, user } = await openJob(
-      job({ status: "IN_PROGRESS", windMph: 16, highWind: true, canComplete: false }),
-    );
-    const button = screen.getByRole("button", { name: "Mark as Completed" });
-    expect(button).toBeDisabled();
-    expect(button).toHaveAccessibleDescription("Wind is 15 mph or more. You cannot mark this job as Completed.");
-    expect(screen.getByText("Completion blocked")).toBeInTheDocument();
-    expect(screen.queryByText("Wind speed missing")).not.toBeInTheDocument();
-    await user.click(button);
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(api.advances()).toHaveLength(0);
-  });
+  it.each([
+    ["PLANNED", "Start job"],
+    ["IN_PROGRESS", "Mark as Completed"],
+  ] as const)(
+    "%s with saved wind of 15 or more: the button is disabled and the alert explains it",
+    async (status, label) => {
+      const { api, user } = await openJob(job({ status, windMph: 16, highWind: true, canAdvance: false }));
+      const button = screen.getByRole("button", { name: label });
+      expect(button).toBeDisabled();
+      expect(button).toHaveAccessibleDescription("Wind is 15 mph or more. Edit the wind speed to continue.");
+      expect(screen.getByText("Advance blocked")).toBeInTheDocument();
+      expect(screen.queryByText("Wind speed missing")).not.toBeInTheDocument();
+      await user.click(button);
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(api.advances()).toHaveLength(0);
+    },
+  );
 
   it("COMPLETED: no advance button, no Edit and no action bar", async () => {
-    await openJob(job({ status: "COMPLETED", windMph: 8, canComplete: true }));
+    await openJob(job({ status: "COMPLETED", windMph: 8, canAdvance: true }));
     expect(screen.queryByRole("button", { name: /Start job|Mark as Completed/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Edit" })).not.toBeInTheDocument();
   });
@@ -140,17 +170,17 @@ describe("advancing a job", () => {
   });
 
   it("shows the API's message in the modal, keeps it open and lets the user retry", async () => {
-    const { api, user } = await openJob(job({ status: "IN_PROGRESS", windMph: 9, canComplete: true }));
+    const { api, user } = await openJob(job({ status: "IN_PROGRESS", windMph: 9, canAdvance: true }));
     api.handlers.advanceJob = () =>
       errorResponse(422, {
         code: "WIND_TOO_HIGH",
-        message: "Cannot complete job: wind is 16 mph (limit is below 15 mph).",
+        message: "Cannot advance job: wind is 16 mph (limit is below 15 mph).",
       });
     await user.click(screen.getByRole("button", { name: "Mark as Completed" }));
     const modal = await dialog("Mark as Completed?");
     await user.click(within(modal).getByRole("button", { name: "Mark as Completed" }));
 
-    expect(await within(modal).findByRole("alert")).toHaveTextContent("Cannot complete job: wind is 16 mph");
+    expect(await within(modal).findByRole("alert")).toHaveTextContent("Cannot advance job: wind is 16 mph");
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     expect(within(modal).getByRole("button", { name: "Mark as Completed" })).toBeEnabled();
     expect(within(modal).getByRole("button", { name: "Cancel" })).toBeEnabled();
@@ -168,7 +198,7 @@ describe("advancing a job", () => {
         code: "INVALID_STATUS_TRANSITION",
         message: "Invalid status transition: PLANNED -> IN_PROGRESS.",
       });
-    api.handlers.getJob = () => jsonResponse(job({ status: "IN_PROGRESS", windMph: 9, canComplete: true }));
+    api.handlers.getJob = () => jsonResponse(job({ status: "IN_PROGRESS", windMph: 9, canAdvance: true }));
     await user.click(screen.getByRole("button", { name: "Start job" }));
     await user.click(within(await dialog("Start job?")).getByRole("button", { name: "Start job" }));
 

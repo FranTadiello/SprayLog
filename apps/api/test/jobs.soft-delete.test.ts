@@ -8,7 +8,7 @@ const DTO_KEYS = [
   "alert",
   "applicationRate",
   "areaAcres",
-  "canComplete",
+  "canAdvance",
   "createdAt",
   "crop",
   "droneModel",
@@ -184,7 +184,7 @@ describe("soft delete (integration)", () => {
       expect(patched.statusCode).toBe(200);
       expect(Object.keys(patched.json()).sort()).toEqual(DTO_KEYS);
 
-      const adv = await advance(id);
+      const adv = await advance(id, { windMph: 5 });
       expect(adv.statusCode).toBe(200);
       expect(Object.keys(adv.json()).sort()).toEqual(DTO_KEYS);
 
@@ -261,7 +261,7 @@ describe("soft delete (integration)", () => {
       const second = secondRes.json();
       expect(second.id).toBeGreaterThan(first.id);
       expect((await get(second.id)).statusCode).toBe(200);
-      expect((await advance(second.id)).json().status).toBe("IN_PROGRESS");
+      expect((await advance(second.id, { windMph: 5 })).json().status).toBe("IN_PROGRESS");
       expect(await ids()).toEqual([second.id]);
       expect(await countAll(app.prisma)).toBe(2);
       expect((await get(first.id)).statusCode).toBe(404);
@@ -287,7 +287,7 @@ describe("soft delete (integration)", () => {
     it("parallel advance + DELETE: allowed responses {advance 200|404, delete 204}; ends soft-deleted (x5)", async () => {
       const outcomes = new Set<string>();
       for (let i = 0; i < 5; i++) {
-        const job = await createJob(app.prisma, { fieldName: `Adv ${i}` });
+        const job = await createJob(app.prisma, { windMph: 5, fieldName: `Adv ${i}` });
         const [adv, rm] = await Promise.all([advance(job.id), del(job.id)]);
         expect([200, 404]).toContain(adv.statusCode);
         expect(rm.statusCode).toBe(204); // the job existed and nothing else can remove it

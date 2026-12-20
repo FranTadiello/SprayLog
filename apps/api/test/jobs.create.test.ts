@@ -28,7 +28,7 @@ const EXPECTED_KEYS = [
   "alert",
   "applicationRate",
   "areaAcres",
-  "canComplete",
+  "canAdvance",
   "createdAt",
   "crop",
   "droneModel",
@@ -103,7 +103,7 @@ describe("POST /api/jobs", () => {
         totalGal: 250,
         tankLoads: 24,
         highWind: false,
-        canComplete: true,
+        canAdvance: true,
         alert: null,
       });
       expect(Object.keys(body.droneModel).sort()).toEqual(["code", "name", "tankGal"]);
@@ -203,12 +203,12 @@ describe("POST /api/jobs", () => {
     it("omitted windMph -> null, no alert, cannot complete", async () => {
       const body = await created(without("windMph"));
       expect(body.windMph).toBeNull();
-      expect(body).toMatchObject({ highWind: false, canComplete: false, alert: null });
+      expect(body).toMatchObject({ highWind: false, canAdvance: false, alert: null });
     });
 
     it("explicit null windMph behaves like omitted and is stored as NULL", async () => {
       const body = await created(validPayload({ windMph: null }));
-      expect(body).toMatchObject({ windMph: null, highWind: false, canComplete: false, alert: null });
+      expect(body).toMatchObject({ windMph: null, highWind: false, canAdvance: false, alert: null });
       const row = await app.prisma.sprayJob.findUniqueOrThrow({ where: { id: body.id } });
       expect(row.windMph).toBeNull();
     });
@@ -220,11 +220,11 @@ describe("POST /api/jobs", () => {
       [14.99, true, true],
       [15, true, false],
       [40, true, false],
-    ])("windMph %s -> highWind %s, canComplete %s", async (windMph, highWind, canComplete) => {
+    ])("windMph %s -> highWind %s, canAdvance %s", async (windMph, highWind, canAdvance) => {
       const body = await created(validPayload({ windMph }));
       expect(body.windMph).toBe(windMph);
       expect(body.highWind).toBe(highWind);
-      expect(body.canComplete).toBe(canComplete);
+      expect(body.canAdvance).toBe(canAdvance);
       expect(body.alert).toBe(highWind ? "High wind, drift risk" : null);
     });
   });

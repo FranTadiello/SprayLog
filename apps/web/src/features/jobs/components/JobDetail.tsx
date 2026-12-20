@@ -11,7 +11,7 @@ import { DeleteJobModal } from "./DeleteJobModal";
 import { DetailList, DetailRow } from "./DetailRow";
 import { StatBox } from "./StatBox";
 import { StatusSteps } from "./StatusStep";
-import { CompletionBlockedAlert, WindAlert, WindMissingAlert } from "./WindAlert";
+import { AdvanceBlockedAlert, WindAlert, WindMissingAlert } from "./WindAlert";
 import styles from "./JobDetail.module.css";
 import { cx } from "@/lib/cx";
 
@@ -32,7 +32,6 @@ export function JobDetail({ job }: { job: JobDto }) {
   const { droneModel } = job;
   const loads = `${job.tankLoads} ${job.tankLoads === 1 ? "load" : "loads"}`;
   const advance = describeAdvance(job);
-  const inProgress = job.status === "IN_PROGRESS";
 
   const advanceButton = advance ? (
     <Button
@@ -51,14 +50,13 @@ export function JobDetail({ job }: { job: JobDto }) {
   const deleteButton = <IconButton icon="trash" label="Delete job" onClick={() => setDeleting(true)} />;
   const hasBar = !isDesktop && (advanceButton !== null || editButton !== null);
 
-  const alert =
-    inProgress && advance?.blocked ? (
-      <CompletionBlockedAlert detailId={blockedReasonId} />
-    ) : inProgress && job.windMph === null ? (
-      <WindMissingAlert />
-    ) : job.alert && job.status !== "COMPLETED" ? (
-      <WindAlert alert={job.alert} windMph={job.windMph} />
-    ) : null;
+  const alert = advance?.blocked ? (
+    <AdvanceBlockedAlert detailId={blockedReasonId} />
+  ) : advance && job.windMph === null ? (
+    <WindMissingAlert />
+  ) : job.alert && job.status !== "COMPLETED" ? (
+    <WindAlert alert={job.alert} windMph={job.windMph} />
+  ) : null;
 
   return (
     <div className={cx(styles.page, hasBar && styles.withBar)}>

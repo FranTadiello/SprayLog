@@ -29,7 +29,7 @@ describe("toJobDto", () => {
         "alert",
         "applicationRate",
         "areaAcres",
-        "canComplete",
+        "canAdvance",
         "createdAt",
         "crop",
         "droneModel",
@@ -72,7 +72,7 @@ describe("toJobDto", () => {
       totalGal: 250,
       tankLoads: 48,
       highWind: false,
-      canComplete: true,
+      canAdvance: true,
       alert: null,
     });
   });
@@ -104,24 +104,24 @@ describe("toJobDto", () => {
     const high = toJobDto(row({ windMph: 10 }));
     expect(high.highWind).toBe(true);
     expect(high.alert).toBe("High wind, drift risk");
-    expect(high.canComplete).toBe(true);
+    expect(high.canAdvance).toBe(true);
   });
 
   it("wind 15 is high and blocks completion", () => {
-    expect(toJobDto(row({ windMph: 15 }))).toMatchObject({ highWind: true, canComplete: false });
+    expect(toJobDto(row({ windMph: 15 }))).toMatchObject({ highWind: true, canAdvance: false });
   });
 
   it("windMph null stays null: no alert, cannot complete", () => {
     expect(toJobDto(row({ windMph: null }))).toMatchObject({
       windMph: null,
       highWind: false,
-      canComplete: false,
+      canAdvance: false,
       alert: null,
     });
   });
 
   it("windMph 0 stays 0 (not treated as missing)", () => {
-    expect(toJobDto(row({ windMph: 0 }))).toMatchObject({ windMph: 0, canComplete: true, highWind: false });
+    expect(toJobDto(row({ windMph: 0 }))).toMatchObject({ windMph: 0, canAdvance: true, highWind: false });
   });
 
   it("serialises createdAt and updatedAt as ISO strings", () => {

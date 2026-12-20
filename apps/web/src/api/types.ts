@@ -22,7 +22,7 @@ export interface JobDto {
   totalGal: number;
   tankLoads: number;
   highWind: boolean;
-  canComplete: boolean;
+  canAdvance: boolean;
   alert: string | null;
   createdAt: string;
   updatedAt: string;

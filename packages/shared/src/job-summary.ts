@@ -1,5 +1,5 @@
 import { calcTankLoads, calcTotalGal } from "./calculations";
-import { canCompleteWithWind, isHighWind } from "./wind";
+import { canAdvanceWithWind, isHighWind } from "./wind";
 
 export interface JobSummaryInput {
   applicationRate: number;
@@ -12,7 +12,7 @@ export interface JobSummary {
   totalGal: number;
   tankLoads: number;
   highWind: boolean;
-  canComplete: boolean;
+  canAdvance: boolean;
 }
 
 export function buildJobSummary(input: JobSummaryInput): JobSummary {
@@ -21,6 +21,6 @@ export function buildJobSummary(input: JobSummaryInput): JobSummary {
     totalGal,
     tankLoads: calcTankLoads(totalGal, input.tankGal),
     highWind: isHighWind(input.windMph),
-    canComplete: canCompleteWithWind(input.windMph),
+    canAdvance: canAdvanceWithWind(input.windMph),
   };
 }

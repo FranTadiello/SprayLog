@@ -8,7 +8,7 @@ const EXPECTED_KEYS = [
   "alert",
   "applicationRate",
   "areaAcres",
-  "canComplete",
+  "canAdvance",
   "createdAt",
   "crop",
   "droneModel",
@@ -85,7 +85,7 @@ describe("POST /api/jobs/:id/advance", () => {
         totalGal: 250,
         tankLoads: 24,
         highWind: false,
-        canComplete: true,
+        canAdvance: true,
         alert: null,
         createdAt: job.createdAt.toISOString(),
       });
@@ -127,10 +127,9 @@ describe("POST /api/jobs/:id/advance", () => {
 
     it("full walk PLANNED -> IN_PROGRESS -> COMPLETED through two calls", async () => {
       const job = await createJob(app.prisma);
-      const first = await advance(job.id);
+      const first = await advance(job.id, { windMph: 6 });
       expect(first.statusCode).toBe(200);
-      expect(first.json().status).toBe("IN_PROGRESS");
-      expect(first.json().windMph).toBeNull();
+      expect(first.json()).toMatchObject({ status: "IN_PROGRESS", windMph: 6 });
       const second = await advance(job.id, { windMph: 9 });
       expect(second.statusCode).toBe(200);
       expect(second.json()).toMatchObject({ status: "COMPLETED", windMph: 9 });
@@ -239,30 +238,51 @@ describe("POST /api/jobs/:id/advance", () => {
     });
   });
 
-  describe("PLANNED -> IN_PROGRESS never blocks on wind", () => {
-    it.each([20, 30])("stored wind %s, no body wind -> 200 and wind unchanged", async (wind) => {
-      const job = await createJob(app.prisma, { windMph: wind });
+  describe("wind rule when starting (same rule as completing; boundaries live in @spraylog/shared)", () => {
+    it("stored wind 14.9 and no body -> 200 and wind unchanged", async () => {
+      const job = await createJob(app.prisma, { windMph: 14.9 });
       const res = await advance(job.id);
       expect(res.statusCode).toBe(200);
-      expect(res.json()).toMatchObject({ status: "IN_PROGRESS", windMph: wind, canComplete: false });
-      expect(await row(job.id)).toMatchObject({ status: "IN_PROGRESS", windMph: wind });
+      expect(res.json()).toMatchObject({ status: "IN_PROGRESS", windMph: 14.9, canAdvance: true });
+      expect(await row(job.id)).toMatchObject({ status: "IN_PROGRESS", windMph: 14.9 });
     });
 
-    it("no wind at all -> 200", async () => {
+    it("no wind anywhere -> 422 WIND_REQUIRED, row unchanged (no body and {})", async () => {
       const job = await createJob(app.prisma);
-      expect((await advance(job.id)).statusCode).toBe(200);
+      for (const payload of [undefined, {}]) {
+        const res = await advance(job.id, payload);
+        expect(res.statusCode).toBe(422);
+        expect(res.json().error.code).toBe("WIND_REQUIRED");
+        expect(await row(job.id)).toEqual(job);
+      }
     });
 
-    it("body wind 30 -> 200 and the wind is saved with the status", async () => {
+    it("stored wind 15 and no body -> 422 WIND_TOO_HIGH, row unchanged", async () => {
+      const job = await createJob(app.prisma, { windMph: 15 });
+      const res = await advance(job.id);
+      expect(res.statusCode).toBe(422);
+      expect(res.json().error.code).toBe("WIND_TOO_HIGH");
+      expect(await row(job.id)).toEqual(job);
+    });
+
+    it("body wind 15 over a stored 3 -> 422 WIND_TOO_HIGH and the stored wind stays", async () => {
       const job = await createJob(app.prisma, { windMph: 3 });
-      const res = await advance(job.id, { windMph: 30 });
+      const res = await advance(job.id, { windMph: 15 });
+      expect(res.statusCode).toBe(422);
+      expect(res.json().error.code).toBe("WIND_TOO_HIGH");
+      expect(await row(job.id)).toEqual(job);
+    });
+
+    it("body wind saves the wind with the status, over a stored one that would have blocked", async () => {
+      const job = await createJob(app.prisma, { windMph: 20 });
+      const res = await advance(job.id, { windMph: 12 });
       expect(res.statusCode).toBe(200);
-      expect(res.json()).toMatchObject({ status: "IN_PROGRESS", windMph: 30, highWind: true });
-      expect(await row(job.id)).toMatchObject({ status: "IN_PROGRESS", windMph: 30 });
+      expect(res.json()).toMatchObject({ status: "IN_PROGRESS", windMph: 12, highWind: true });
+      expect(await row(job.id)).toMatchObject({ status: "IN_PROGRESS", windMph: 12 });
     });
 
-    it("body wind 0 is saved too", async () => {
-      const job = await createJob(app.prisma, { windMph: 3 });
+    it("body wind is saved when the job had none; 0 counts as recorded", async () => {
+      const job = await createJob(app.prisma);
       const res = await advance(job.id, { windMph: 0 });
       expect(res.statusCode).toBe(200);
       expect(await row(job.id)).toMatchObject({ status: "IN_PROGRESS", windMph: 0 });
@@ -371,14 +391,14 @@ describe("POST /api/jobs/:id/advance", () => {
     });
 
     it("{} with application/json -> 200", async () => {
-      const job = await createJob(app.prisma);
+      const job = await createJob(app.prisma, { windMph: 5 });
       const res = await advanceRaw(job.id, "{}");
       expect(res.statusCode).toBe(200);
       expect(res.json().status).toBe("IN_PROGRESS");
     });
 
     it("application/json with an EMPTY body is treated as no body -> 200 and advances", async () => {
-      const job = await createJob(app.prisma);
+      const job = await createJob(app.prisma, { windMph: 5 });
       const res = await advanceRaw(job.id, "");
       expect(res.statusCode).toBe(200);
       expect(res.json().status).toBe("IN_PROGRESS");
@@ -473,7 +493,7 @@ describe("POST /api/jobs/:id/advance", () => {
 
   describe("interaction with detail and list", () => {
     it("the advanced job shows in GET /:id and under the right ?status= filter only", async () => {
-      const job = await createJob(app.prisma);
+      const job = await createJob(app.prisma, { windMph: 5 });
       const ids = async (status: string) =>
         (
           (await app.inject({ method: "GET", url: `/api/jobs?status=${status}` })).json() as {
@@ -500,7 +520,7 @@ describe("POST /api/jobs/:id/advance", () => {
   describe("concurrency", () => {
     it("two simultaneous advances on a PLANNED job: exactly one 200 and one 409, ends IN_PROGRESS", async () => {
       for (let i = 0; i < 5; i++) {
-        const job = await createJob(app.prisma, { fieldName: `Race ${i}` });
+        const job = await createJob(app.prisma, { windMph: 5, fieldName: `Race ${i}` });
         const results = await Promise.all([advance(job.id), advance(job.id)]);
         const codes = results.map((r) => r.statusCode).sort();
         expect(codes).toEqual([200, 409]);
@@ -515,7 +535,7 @@ describe("POST /api/jobs/:id/advance", () => {
     it("does not touch other jobs", async () => {
       const [a, target, c] = [
         await createJob(app.prisma, { fieldName: "Neighbor A", windMph: 3 }),
-        await createJob(app.prisma, { fieldName: "Target" }),
+        await createJob(app.prisma, { fieldName: "Target", windMph: 5 }),
         await createJob(app.prisma, { fieldName: "Neighbor C", status: "IN_PROGRESS", windMph: 4 }),
       ];
       expect((await advance(target.id)).statusCode).toBe(200);

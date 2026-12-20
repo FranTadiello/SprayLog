@@ -9,7 +9,7 @@ const EXPECTED_KEYS = [
   "alert",
   "applicationRate",
   "areaAcres",
-  "canComplete",
+  "canAdvance",
   "createdAt",
   "crop",
   "droneModel",
@@ -83,7 +83,7 @@ describe("PATCH /api/jobs/:id", () => {
         totalGal: 250,
         tankLoads: 24,
         highWind: false,
-        canComplete: true,
+        canAdvance: true,
         alert: null,
         createdAt: job.createdAt.toISOString(),
       });
@@ -228,12 +228,12 @@ describe("PATCH /api/jobs/:id", () => {
       [10, true, true],
       [14.99, true, true],
       [15, true, false],
-    ])("wind %s -> highWind %s, canComplete %s", async (wind, high, can) => {
+    ])("wind %s -> highWind %s, canAdvance %s", async (wind, high, can) => {
       const job = await createJob(app.prisma);
       const body = (await patch(job.id, { windMph: wind })).json();
       expect(body.windMph).toBe(wind);
       expect(body.highWind).toBe(high);
-      expect(body.canComplete).toBe(can);
+      expect(body.canAdvance).toBe(can);
       expect(body.alert).toBe(high ? "High wind, drift risk" : null);
     });
 
@@ -244,7 +244,7 @@ describe("PATCH /api/jobs/:id", () => {
       expect(res.json()).toMatchObject({
         windMph: null,
         highWind: false,
-        canComplete: false,
+        canAdvance: false,
         alert: null,
       });
       expect((await row(job.id)).windMph).toBeNull();
@@ -254,7 +254,7 @@ describe("PATCH /api/jobs/:id", () => {
       const job = await createJob(app.prisma, { windMph: 12 });
       const res = await patch(job.id, { windMph: 0 });
       expect(res.statusCode).toBe(200);
-      expect(res.json()).toMatchObject({ windMph: 0, highWind: false, canComplete: true });
+      expect(res.json()).toMatchObject({ windMph: 0, highWind: false, canAdvance: true });
       expect((await row(job.id)).windMph).toBe(0);
     });
   });

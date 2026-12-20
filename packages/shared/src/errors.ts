@@ -1,4 +1,4 @@
-import { COMPLETE_BLOCK_WIND_MPH, type JobStatus } from "./constants";
+import { ADVANCE_BLOCK_WIND_MPH, type JobStatus } from "./constants";
 
 /** HTTP-agnostic codes; the API layer maps them to status codes. */
 export type DomainErrorCode = "INVALID_STATUS_TRANSITION" | "WIND_REQUIRED" | "WIND_TOO_HIGH" | "JOB_NOT_EDITABLE";
@@ -30,7 +30,7 @@ export class InvalidStatusTransitionError extends DomainError {
 
 export class WindRequiredError extends DomainError {
   constructor() {
-    super("WIND_REQUIRED", "Wind speed (windMph) is required to complete a job.");
+    super("WIND_REQUIRED", "Wind speed (windMph) is required to advance a job.");
   }
 }
 
@@ -40,7 +40,7 @@ export class WindTooHighError extends DomainError {
   constructor(windMph: number) {
     super(
       "WIND_TOO_HIGH",
-      `Cannot complete job: wind is ${windMph} mph (limit is below ${COMPLETE_BLOCK_WIND_MPH} mph).`,
+      `Cannot advance job: wind is ${windMph} mph (limit is below ${ADVANCE_BLOCK_WIND_MPH} mph).`,
     );
     this.windMph = windMph;
   }

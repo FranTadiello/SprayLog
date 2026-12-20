@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canCompleteWithWind, isHighWind } from "../wind";
+import { canAdvanceWithWind, isHighWind } from "../wind";
 
 describe("isHighWind (alert at >= 10 mph)", () => {
   it.each([
@@ -26,7 +26,7 @@ describe("isHighWind (alert at >= 10 mph)", () => {
   });
 });
 
-describe("canCompleteWithWind (allowed only when wind is recorded and < 15 mph)", () => {
+describe("canAdvanceWithWind (allowed only when wind is recorded and < 15 mph)", () => {
   it.each([
     [0, true],
     [9.99, true],
@@ -37,17 +37,17 @@ describe("canCompleteWithWind (allowed only when wind is recorded and < 15 mph)"
     [15.01, false],
     [40, false],
   ])("wind %s -> %s", (wind, expected) => {
-    expect(canCompleteWithWind(wind)).toBe(expected);
+    expect(canAdvanceWithWind(wind)).toBe(expected);
   });
 
   it("is false when wind is undefined or null (wind is required)", () => {
-    expect(canCompleteWithWind(undefined)).toBe(false);
-    expect(canCompleteWithWind(null)).toBe(false);
-    expect(canCompleteWithWind()).toBe(false);
+    expect(canAdvanceWithWind(undefined)).toBe(false);
+    expect(canAdvanceWithWind(null)).toBe(false);
+    expect(canAdvanceWithWind()).toBe(false);
   });
 
   it("is false for NaN and Infinity", () => {
-    expect(canCompleteWithWind(NaN)).toBe(false);
-    expect(canCompleteWithWind(Infinity)).toBe(false);
+    expect(canAdvanceWithWind(NaN)).toBe(false);
+    expect(canAdvanceWithWind(Infinity)).toBe(false);
   });
 });
