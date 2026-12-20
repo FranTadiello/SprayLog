@@ -1,11 +1,17 @@
-# CI for SprayLog: on every pull request to main (and on pushes to main) four
-# independent jobs run in parallel:
-#   - api-and-shared: typecheck + full test suite of the API and the shared
-#     package, against a real Postgres service container.
-#   - lint: ESLint and Prettier format check (no database needed).
-#   - web: typecheck, tests and production build of the web app.
-#   - e2e: Playwright (Chromium) against the real API and web app, on its own
-#     `spraylog_e2e` database, created by the suite's global setup.
+# CI for SprayLog, in three stages. Each box is one job, so each shows up as its own check:
+#
+#   1. quality           lint, format, typecheck and the web production build (no database)
+#   2. in parallel, after quality:
+#        shared          unit tests of the business rules and Zod schemas
+#        web             component, page and unit tests of the web app
+#        api-unit        unit tests of the API (no database)
+#        api-integration integration tests of the API routes, against a real Postgres
+#   3. e2e               Playwright (Chromium) against the real API and web app, on its own
+#                        `spraylog_e2e` database, created before the API starts (e2e/start-api.ts).
+#                        Runs after stage 2, only when started by hand (Actions tab, "Run workflow")
+#                        or on a push to main; it does not run on pull requests.
+#
+# Meant to be required to merge (branch protection, set in GitHub): the jobs of stages 1 and 2.
 name: CI
 
 on:
@@ -13,6 +19,7 @@ on:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -22,8 +29,124 @@ permissions:
   contents: read
 
 jobs:
-  api-and-shared:
-    name: API and shared
+  # ---- Stage 1 -------------------------------------------------------------------------------
+
+  quality:
+    name: Lint, format, typecheck and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      # `prisma generate` only needs the variable to exist (prisma.config.ts reads it); nothing connects.
+      DATABASE_URL: postgresql://spraylog:unused@localhost:5432/spraylog
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The API typecheck needs the generated Prisma client.
+      - name: Generate Prisma client
+        run: npm run db:generate -w @spraylog/api
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build web
+        run: npm run build -w @spraylog/web
+
+  # ---- Stage 2 -------------------------------------------------------------------------------
+
+  shared:
+    name: Shared tests
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test -w @spraylog/shared
+
+  web:
+    name: Web tests
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test -w @spraylog/web
+
+  api-unit:
+    name: API unit tests
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      # `prisma generate` only needs the variable to exist (prisma.config.ts reads it); nothing connects.
+      DATABASE_URL: postgresql://spraylog:unused@localhost:5432/spraylog
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npm run db:generate -w @spraylog/api
+
+      - name: Test
+        run: npm run test:unit -w @spraylog/api
+
+  api-integration:
+    name: API integration tests
+    needs: quality
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -71,65 +194,15 @@ jobs:
       - name: Apply migrations to test database
         run: npm run db:test:prepare -w @spraylog/api
 
-      - name: Typecheck
-        run: npm run typecheck -w @spraylog/api -w @spraylog/shared
-
       - name: Test
-        run: npm test -w @spraylog/api -w @spraylog/shared
+        run: npm run test:integration -w @spraylog/api
 
-  lint:
-    name: Lint and format
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Check formatting
-        run: npm run format:check
-
-  web:
-    name: Web
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Typecheck
-        run: npm run typecheck -w @spraylog/web
-
-      - name: Test
-        run: npm test -w @spraylog/web
-
-      - name: Build
-        run: npm run build -w @spraylog/web
+  # ---- Stage 3 -------------------------------------------------------------------------------
 
   e2e:
     name: E2E
+    needs: [shared, web, api-unit, api-integration]
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -150,7 +223,7 @@ jobs:
           --health-retries 10
 
     env:
-      # The suite's own database is this one plus `_e2e`; its global setup creates, migrates and seeds it.
+      # The suite's own database is this one plus `_e2e`; start-api.ts creates, migrates and seeds it.
       DATABASE_URL: postgresql://spraylog:spraylog_ci@localhost:5432/spraylog
 
     steps:
