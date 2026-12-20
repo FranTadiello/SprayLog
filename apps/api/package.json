@@ -13,7 +13,9 @@
     "db:seed": "tsx --env-file=../../.env prisma/seed.ts",
     "db:reset": "prisma migrate reset --force && npm run db:seed",
     "db:test:prepare": "node scripts/db-test-prepare.mjs",
-    "test": "vitest run",
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "vitest run --config vitest.unit.config.ts",
+    "test:integration": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
