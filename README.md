@@ -12,8 +12,8 @@ Stack: React 19 and Vite (web), Fastify 5 and Prisma 7 (API), PostgreSQL 16, Zod
 
 ## Requirements
 
-- Node.js 22 (the repo needs 20 or newer; CI uses 22) and npm
-- Docker, to run PostgreSQL
+- Node.js 22.12 or newer (Prisma 7 needs it; CI uses 22) and npm
+- Docker with Docker Compose (Docker Desktop has both). Docker must be running, because it runs PostgreSQL
 - Chromium, for the browser tests (see "Tests")
 
 ## Run it
@@ -27,13 +27,16 @@ cp .env.example .env
 
 2. Edit `.env`. Set `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB` (the database that Docker creates). Use the same values in `DATABASE_URL`. `DATABASE_URL_TEST` is a second database, only for the API tests. It must be different from `DATABASE_URL`.
 
-3. Start PostgreSQL, create the tables and add the sample data:
+3. Start PostgreSQL (it uses port 5433 on your machine; you can change it with `POSTGRES_PORT` in `.env`), create the tables, generate the Prisma client and add the sample data:
 
 ```sh
 npm run db:up
 npm run db:migrate
+npm run db:generate -w @spraylog/api
 npm run db:seed
 ```
+
+The seed fails if you skip `db:generate`, because the Prisma client does not exist yet.
 
 `npm run db:seed` replaces all jobs with the six sample jobs. `npm run db:reset` recreates the whole database and then runs the seed, so you get the six sample jobs again.
 
@@ -105,7 +108,10 @@ The screens are in my own [Figma file](https://www.figma.com/design/kGWCykosK6ga
 
 - There is no login.
 - There is no pagination. All jobs load in one request.
+- The saved wind can be old. "Start job" reuses the wind saved when the job was planned, and only asks for it when none is saved. I would ask the pilot to confirm the saved wind when the job goes from PLANNED to IN_PROGRESS. If no wind is saved, the pilot must still add it, as today.
+- A job IN_PROGRESS can still change its drone, area and rate (only COMPLETED is read only). This changes the tank loads while the work is on. I would decide with the product owner what can change after a job starts.
 - More end-to-end tests are planned but not written: tank size per drone, unknown job or page, server unreachable and high contrast after a reload (see section 6 of the test plan).
+- Screens to add and edit drone models and crops. Today they are fixed lists in the database, and a new drone or crop needs a migration or a seed change.
 - A "Duplicate job" action. The user could create a new job from an old one and not fill in everything again, for example with the same drone and the same crop.
 
 ## Time spent

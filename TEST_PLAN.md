@@ -110,7 +110,7 @@ Write the result (pass or fail) next to each line before delivery.
 
 **Exit (ready to deliver):**
 
-- `npm test` is green (unit, API, web and E2E), and CI is green on the pull request.
+- `npm test` is green (unit, API, web and E2E), and CI is green on the pull request. The E2E job of CI runs after the merge to main, or by hand.
 - No open serious defect (wrong data, unsafe completion, lost data, a screen that does not work).
 - The manual checklist in section 7 was run on the final version and the result is written down.
 
@@ -119,8 +119,8 @@ Write the result (pass or fail) next to each line before delivery.
 | Item                 | Count at the last check |
 | -------------------- | ----------------------- |
 | Shared unit tests    | 256                     |
-| API tests            | 694                     |
-| Web tests            | 571                     |
+| API tests            | 714                     |
+| Web tests            | 583                     |
 | E2E tests            | 11                      |
 | Manual checklist run | not run yet             |
 
